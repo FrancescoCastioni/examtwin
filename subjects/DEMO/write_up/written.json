@@ -1,0 +1,14 @@
+[
+  { "exam": "DEMO-4F7KQ", "date": "2026-12-19T10:30", "id": "U2-OP-01",
+    "answer": "A concept list is a file per unit with all the ideas of the unit. The AI writes it first so it knows what to ask about, and it is also good for revising.",
+    "score": 6,
+    "missing": "- Each concept has an **id** (U2-C07) and every question names its concepts, **because** that lets build.py report the concepts still without a question.\n- That report defines when a unit is **exhausted**.",
+    "wrong": "",
+    "model": "A concept list (**concepts/<UNIT>.md**) has one line per testable idea, each with an **id**. Questions name the concepts they test, so **build.py** reports uncovered concepts: a unit is **exhausted** when none is left. It doubles as a revision sheet." },
+  { "exam": "DEMO-4F7KQ", "date": "2026-12-19T10:30", "id": "U3-OP-01",
+    "answer": "You submit, the page shows your score. Then you ask the AI to grade and it writes the review.",
+    "score": 3,
+    "missing": "- The page **saves the attempt and the error report** in write_up/ (only while **serve.py** runs).\n- You say the exact phrase **\"did a new exam\"**.\n- The AI grades each open answer **/10** and updates **grades.json, written.json, closed.json**.\n- You **reload** the page.",
+    "wrong": "\"The page shows your score\" is only a **first estimate**: open answers count fully only after the AI's grades.",
+    "model": "1. **Submit & Evaluate** grades the closed questions instantly.\n2. The page **saves** the attempt and the error report in write_up/ (server running).\n3. You tell your AI **\"did a new exam\"**.\n4. It grades each open answer **/10** in the teacher's style and writes a **review file**.\n5. It updates **grades.json, written.json, closed.json**.\n6. You **reload** the page and read the review tabs." }
+]

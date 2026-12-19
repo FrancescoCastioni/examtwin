@@ -1,0 +1,21 @@
+{
+  "code": "DEMO",
+  "name": "examtwin demo: how to use examtwin",
+  "teacher": "",
+  "language": "English",
+  "exam": {
+    "date": "",
+    "minutes": 20,
+    "scale": { "max": 20, "pass": 10, "ready": 12 },
+    "sections": [
+      { "id": "A", "name": "Multiple choice", "types": ["mcq", "tf"], "count": 6, "points": 6, "scoring": "partial" },
+      { "id": "B", "name": "Short answers", "types": ["short"], "count": 2, "points": 4 },
+      { "id": "C", "name": "Open questions", "types": ["open"], "count": 2, "points": 10 }
+    ]
+  },
+  "units": [
+    { "id": "U1", "name": "Setting up", "weight": 1, "sources": ["material/md/01_setup.md"] },
+    { "id": "U2", "name": "Building the question bank", "weight": 2, "sources": ["material/md/02_question_bank.md"] },
+    { "id": "U3", "name": "Exams and review", "weight": 2, "sources": ["material/md/03_exams_and_review.md"] }
+  ]
+}

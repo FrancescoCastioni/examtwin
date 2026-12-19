@@ -1,0 +1,10 @@
+[
+  { "exam": "DEMO-4F7KQ", "date": "2026-12-19T10:30", "id": "U1-MC-01", "m": [0, 3], "f": 0.667, "p": 1,
+    "why": "**Missed: an AI that can read and write files.** It is what builds the question bank and grades your open answers, so examtwin cannot work without it. A paid cloud account is not needed: everything else runs on your computer." },
+  { "exam": "DEMO-4F7KQ", "date": "2026-12-19T10:30", "id": "U2-MC-02", "m": [0, 1, 2], "f": 0.667, "p": 1,
+    "why": "**\"Adds missing facts\" is wrong**: the clean-up changes the form, never the content, because every question must be traceable to the material. **Missed: makes formulas readable.**" },
+  { "exam": "DEMO-4F7KQ", "date": "2026-12-19T10:30", "id": "U2-TF-01", "m": [0], "f": 0, "p": 1,
+    "why": "**False.** Being above the minimum is only half: the unit must also be **exhausted**, meaning every concept in its list has at least one question." },
+  { "exam": "DEMO-4F7KQ", "date": "2026-12-19T10:30", "id": "U3-SA-01", "m": "5", "f": 0, "p": 2,
+    "why": "The threshold is **6**/10: an answer that scores 5 still gets a rewrite task, because it is below 6." }
+]

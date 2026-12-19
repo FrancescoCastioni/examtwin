@@ -1,0 +1,8 @@
+# Your course material (the teacher's) and your results (yours) never go into git.
+subjects/*/material/
+subjects/*/write_up/
+# The demo subject ships with both, so it works out of the box.
+!subjects/DEMO/material/
+!subjects/DEMO/write_up/
+__pycache__/
+.DS_Store

@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>examtwin</title>
+<style>
+    :root {
+        --primary: #1a73e8; --primary-hover: #1557b0;
+        --bg-selected: #e8f0fe; --border-selected: #1a73e8;
+        --correct-bg: #e6f4ea; --correct-border: #137333; --correct-text: #137333;
+        --incorrect-bg: #fce8e6; --incorrect-border: #c5221f; --incorrect-text: #c5221f;
+        --text-color: #3c4043;
+    }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6;
+        color: var(--text-color); background-color: #f8f9fa;
+        max-width: 900px; margin: 0 auto; padding: 20px 20px 120px 20px;
+    }
+    .card { background: white; padding: 20px 24px; border-radius: 8px; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3); margin-bottom: 20px; }
+    .header { text-align: center; border-bottom: 3px solid #3c4043; padding: 24px; }
+    .header h1 { font-size: 1.3em; margin: 6px 0; color: #1a73e8; }
+    .header h2 { font-size: 1.05em; margin: 6px 0; font-weight: 600; color: #5f6368; }
+    .header p { margin: 4px 0; font-size: 0.95em; color: #5f6368; }
+    .header select { font-size: 0.9em; }
+    .instructions {
+        background-color: #e8f0fe; border-left: 5px solid #1a73e8; padding: 16px; font-size: 0.95em;
+        margin-bottom: 24px; border-radius: 0 8px 8px 0; color: #1967d2;
+    }
+    h3 { margin: 0 0 10px; color: #202124; font-size: 1.05em; }
+    .mode { display: block; padding: 10px 14px; border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 8px; cursor: pointer; }
+    .mode:has(input:checked) { background: var(--bg-selected); border-color: var(--border-selected); }
+    .mode small { display: block; color: #5f6368; margin-left: 24px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 8px 0; }
+    .row label { cursor: pointer; }
+    input[type=number] { width: 64px; padding: 4px; }
+    .muted { color: #5f6368; font-size: 0.9em; }
+    .w-score { font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .w-score.low { background: var(--incorrect-bg); color: var(--incorrect-text); }
+    .w-score.ok { background: var(--correct-bg); color: var(--correct-text); }
+    .w-answer { border-left: 4px solid #dadce0; padding: 6px 12px; margin: 8px 0; white-space: pre-wrap; }
+    .w-card h4 { margin: 14px 0 4px; }
+    .w-card table { border-collapse: collapse; margin: 6px 0; } .w-card td { border: 1px solid #dadce0; padding: 2px 8px; }
+    .m-opt { padding: 4px 10px; margin: 4px 0; border: 2px solid #dadce0; border-radius: 4px; }
+    .m-opt.hit { border-color: var(--correct-border); background: var(--correct-bg); color: var(--correct-text); }
+    .m-opt.bad { border-color: var(--incorrect-border); background: var(--incorrect-bg); color: var(--incorrect-text); }
+    .m-opt.miss { border-color: #e37400; border-style: dashed; color: #b06000; }
+    .m-opt.idle { color: #80868b; }
+    .count { margin-left: auto; } .count b { font-size: 1.3em; }
+    .r-box { float: right; cursor: pointer; font-size: 0.9em; }
+    .r-row > summary { cursor: pointer; } .r-row[open] > summary { margin-bottom: 8px; }
+    .r-row .w-card { box-shadow: none; border: 0; padding: 0; margin: 0; }
+    .hidden { display: none !important; }
+
+    .question { background: white; margin-bottom: 20px; padding: 20px; border-radius: 8px; border: 1px solid #dadce0; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.1); }
+    .question.correct-question { border-left: 6px solid var(--correct-border); background-color: #f6faf7; }
+    .question.incorrect-question { border-left: 6px solid var(--incorrect-border); background-color: #fdf8f8; }
+    .question.partial-question { border-left: 6px solid #f9ab00; background-color: #fffbf0; }
+    .qmeta { font-size: 0.8em; color: #5f6368; margin-bottom: 4px; }
+    .qmeta .tag { background: #fef7e0; color: #b06000; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+    .question-text { font-weight: 600; font-size: 1.05em; margin-bottom: 14px; color: #202124; white-space: pre-wrap; }
+    .qscore { float: right; font-weight: 600; font-size: 0.9em; }
+    .options { list-style-type: none; padding-left: 0; margin: 0; }
+    .option {
+        margin-bottom: 8px; display: flex; align-items: flex-start; cursor: pointer; padding: 10px 14px;
+        border: 1px solid #e0e0e0; border-radius: 6px; transition: all 0.15s ease-in-out; background-color: #fff; user-select: none;
+    }
+    .option:hover { background-color: #f1f3f4; border-color: #dadce0; }
+    .option.selected { background-color: var(--bg-selected); border-color: var(--border-selected); }
+    .checkbox {
+        width: 18px; height: 18px; border: 2px solid #5f6368; border-radius: 4px; margin-right: 14px; margin-top: 3px;
+        flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px;
+        color: var(--primary); background: white;
+    }
+    .single .checkbox { border-radius: 50%; }
+    .option.selected .checkbox { border-color: var(--primary); }
+    .option.selected .checkbox::after { content: "X"; }
+    .option .letter { font-weight: 600; margin-right: 8px; }
+    .locked .option { cursor: default; }
+    /* graded answers: thick 3px border so right/wrong is hard to miss; padding shrinks 2px to keep text in place */
+    .option.correct, .option.incorrect, .option.missed { border-width: 3px !important; padding: 8px 12px; }
+    .option.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text); }
+    .option.correct .checkbox { border-color: var(--correct-border) !important; color: var(--correct-text) !important; }
+    .option.correct .checkbox::after { content: "✓" !important; }
+    .option.missed { border-style: dashed !important; border-color: var(--correct-border) !important; background: #fff !important; }
+    .option.missed .checkbox::after { content: "" !important; }
+    .option.incorrect { background-color: var(--incorrect-bg) !important; border-color: var(--incorrect-border) !important; color: var(--incorrect-text); }
+    .option.incorrect .checkbox { border-color: var(--incorrect-border) !important; color: var(--incorrect-text) !important; }
+    .option.incorrect .checkbox::after { content: "✗" !important; }
+    .feedback { margin-top: 12px; padding: 10px 14px; background: #f8f9fa; border-radius: 6px; font-size: 0.93em; }
+    .refs { color: #5f6368; font-size: 0.85em; margin-top: 4px; }
+    textarea { width: 100%; box-sizing: border-box; min-height: 120px; padding: 10px; font: inherit; border: 1px solid #dadce0; border-radius: 6px; }
+    textarea:focus, input.short:focus { outline: none; border-color: var(--primary); }
+    input.short { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; border: 1px solid #dadce0; border-radius: 6px; }
+    input.short.ok { border: 3px solid var(--correct-border); background: var(--correct-bg); }
+    input.short.bad { border: 3px solid var(--incorrect-border); background: var(--incorrect-bg); }
+    .kp { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid #f1f3f4; cursor: pointer; }
+    .kp input { margin-top: 5px; }
+    .kp .ref { display: block; color: #5f6368; font-size: 0.82em; }
+    .model { white-space: pre-wrap; margin-bottom: 10px; }
+
+    .report-alert { background-color: #e8f0fe; border: 1px solid #1a73e8; padding: 12px 16px; border-radius: 6px; margin-bottom: 20px; font-size: 0.95em; color: #1967d2; }
+    .scorebar { position: relative; height: 14px; background: #f1f3f4; border-radius: 7px; margin: 12px 0 22px; }
+    .scorebar .fill { height: 100%; border-radius: 7px; background: var(--primary); }
+    .scorebar .pass { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed #c5221f; }
+    .scorebar .pass span { position: absolute; top: 20px; left: -24px; font-size: 0.75em; color: #c5221f; white-space: nowrap; }
+    .scorebar .ready { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed #188038; }
+    .scorebar .ready span { position: absolute; top: 20px; left: -26px; font-size: 0.75em; color: #188038; white-space: nowrap; }
+    .big { font-size: 1.6em; font-weight: 700; color: #202124; }
+
+    .controls-panel { position: fixed; bottom: 0; left: 0; right: 0; background-color: white; box-shadow: 0 -4px 12px rgba(0,0,0,0.1); padding: 16px 24px; z-index: 1000; border-top: 1px solid #dadce0; }
+    .panel-container { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { padding: 10px 18px; font-size: 0.95em; font-weight: 600; border-radius: 6px; border: none; cursor: pointer; transition: all 0.2s; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background-color: var(--primary); color: white; }
+    .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+    .btn-secondary { background-color: #f1f3f4; color: #3c4043; border: 1px solid #dadce0; }
+    .btn-secondary:hover:not(:disabled) { background-color: #e8eaed; }
+    .btn-danger { background-color: #fce8e6; color: #c5221f; border: 1px solid #fad2cf; }
+    .btn-small { padding: 6px 12px; font-size: 0.85em; }
+    .score-display { font-size: 1.1em; font-weight: bold; color: #202124; padding: 8px 16px; border-radius: 20px; background-color: #f1f3f4; }
+    @media (max-width: 600px) {
+        .controls-panel { padding: 12px; }
+        .panel-container { flex-direction: column; align-items: stretch; }
+        .btn-group { flex-direction: column; }
+        .btn { width: 100%; }
+        .score-display { text-align: center; }
+    }
+    .examid { display: inline-block; margin-top: 8px; font-family: Consolas, monospace; font-weight: 700; color: #1a73e8; background: #e8f0fe; padding: 2px 10px; border-radius: 12px; }
+    .notice { background: #fef7e0; border: 1px solid #f9ab00; color: #7a4b00; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 0.92em; }
+    .notice.warn { background: #fce8e6; border-color: #c5221f; color: #a50e0e; }
+    #retakeId { padding: 6px 8px; font-family: Consolas, monospace; text-transform: uppercase; width: 140px; }
+    .footer { text-align: center; padding: 20px 0; font-size: 0.85em; color: #5f6368; }
+    .footer a { color: #5f6368; }
+    pre.selftest { text-align: left; white-space: pre-wrap; background: #f1f3f4; padding: 10px; border-radius: 6px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid #dadce0; }
+    .tab { background: none; border: none; border-bottom: 3px solid transparent; padding: 10px 14px; font-size: 0.95em; font-weight: 600; color: #5f6368; cursor: pointer; }
+    .tab[aria-selected=true] { color: var(--primary); border-bottom-color: var(--primary); }
+    .status { font-size: 1.15em; font-weight: 700; color: #202124; }
+    table.lec { width: 100%; border-collapse: collapse; font-size: 0.92em; }
+    table.lec th, table.lec td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f1f3f4; }
+    table.lec th { color: #5f6368; font-weight: 600; }
+    table.lec input[type=text], table.lec select { width: 100%; box-sizing: border-box; padding: 4px; }
+    .minibar { display: inline-block; width: 80px; height: 8px; background: #f1f3f4; border-radius: 4px; margin-right: 6px; vertical-align: middle; overflow: hidden; }
+    .minibar i { display: block; height: 100%; background: var(--primary); }
+    .minibar.weak i { background: #c5221f; }
+    .timer { font-family: Consolas, monospace; font-weight: 700; padding: 8px 14px; border-radius: 20px; background: #e8f0fe; color: #1a73e8; }
+    .timer.over { background: #fce8e6; color: #c5221f; }
+    .set-grid { display: grid; grid-template-columns: 160px 1fr; gap: 8px 14px; align-items: center; }
+    .set-grid input[type=text], .set-grid input[type=date] { padding: 5px 8px; }
+    textarea.code { font-family: Consolas, monospace; font-size: 0.88em; min-height: 260px; }
+</style>
+</head>
+<body>
+
+<div class="card header">
+    <h1 id="subjName">examtwin</h1>
+    <h2 id="subjLine"></h2>
+    <p id="subjExam"></p>
+    <p><label class="muted">Subject <select id="subjPick"></select></label></p>
+    <div id="examIdBadge" class="examid hidden"></div>
+</div>
+
+<div id="loadError" class="card hidden" style="color:#c5221f"></div>
+
+<!-- START SCREEN -->
+<div id="startScreen" class="hidden">
+    <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabBtnNew" aria-selected="true">New exam</button>
+        <button class="tab" role="tab" id="tabBtnProgress" aria-selected="false">Progress</button>
+        <button class="tab" role="tab" id="tabBtnWritten" aria-selected="false">Written answers</button>
+        <button class="tab" role="tab" id="tabBtnClosed" aria-selected="false">Closed questions</button>
+        <button class="tab" role="tab" id="tabBtnReviewed" aria-selected="false">Reviewed</button>
+        <button class="tab" role="tab" id="tabBtnSettings" aria-selected="false">Settings</button>
+    </div>
+    <div id="tabProgress" class="hidden"></div>
+    <div id="tabWritten" class="hidden">
+        <div class="card row">
+            <select id="wUnit"><option value="">All units</option></select>
+            <select id="wExam"><option value="">All exams</option></select>
+            <select id="wQuestion"><option value="">All questions</option></select>
+            <label><input type="checkbox" id="wLow"> Only below 6</label>
+            <span id="wCount" class="count"></span>
+        </div>
+        <div id="wList"></div>
+    </div>
+    <div id="tabClosed" class="hidden">
+        <div class="card row">
+            <select id="cUnit"><option value="">All units</option></select>
+            <select id="cExam"><option value="">All runs</option></select>
+            <select id="cQuestion"><option value="">All questions</option></select>
+            <label><input type="checkbox" id="cZero"> Only 0 points</label>
+            <span id="cCount" class="count"></span>
+        </div>
+        <div class="muted" style="margin:0 0 10px">✔ correct, you marked it · ✘ you marked it, wrong · ○ correct, you missed it · grey: wrong, left blank</div>
+        <div id="cList"></div>
+    </div>
+    <div id="tabReviewed" class="hidden">
+        <div class="card row">
+            <select id="rType"><option value="">Written + closed</option><option value="w">Written</option><option value="c">Closed</option></select>
+            <select id="rUnit"><option value="">All units</option></select>
+            <select id="rExam"><option value="">All runs</option></select>
+            <span id="rCount" class="count"></span>
+        </div>
+        <div id="rList"></div>
+    </div>
+    <div id="tabSettings" class="hidden"></div>
+    <div id="tabNew">
+    <div id="resumeBox" class="card hidden">
+        <h3>Unfinished exam</h3>
+        <p class="muted" id="resumeInfo"></p>
+        <button id="resumeBtn" class="btn btn-primary">Resume</button>
+        <button id="discardBtn" class="btn btn-secondary">Discard</button>
+    </div>
+    <div class="card">
+        <h3>Mode</h3>
+        <label class="mode"><input type="radio" name="kind" value="exam" checked> <strong>Exam simulation</strong>
+            <small id="examInfo"></small></label>
+        <div id="genOpts" style="margin-left:24px">
+            <div class="row">
+                <label><input type="radio" name="gen" value="balanced" checked> Balanced (unit weights)</label>
+                <label><input type="radio" name="gen" value="random"> Random (whole pool)</label>
+                <label id="timerLabel"><input type="checkbox" id="useTimer" checked> <span id="timerText"></span></label>
+            </div>
+            <div class="row" id="onlyOpts"></div>
+        </div>
+        <label class="mode"><input type="radio" name="kind" value="practice"> <strong>Practice by unit</strong>
+            <small>Pick the units and how many questions of each section.</small></label>
+        <label class="mode"><input type="radio" name="kind" value="retry"> <strong>Retry mistakes</strong>
+            <small id="retryInfo">Only the questions you got wrong before.</small></label>
+
+        <div id="unitOpts">
+            <div class="row" id="unitBoxes"></div>
+            <div class="row">
+                <button class="btn btn-secondary btn-small" id="allUnits">All</button>
+                <button class="btn btn-secondary btn-small" id="noUnits">None</button>
+            </div>
+            <div class="row" id="countOpts"></div>
+        </div>
+
+        <h3 style="margin-top:16px">Filters</h3>
+        <div class="row">
+            <label><input type="checkbox" id="incPast" checked> Include past-exam questions</label>
+            <label><input type="checkbox" id="onlyPast"> Only past-exam questions</label>
+            <label><input type="checkbox" id="incExtra" checked> Include extra-reading questions</label>
+        </div>
+        <p class="muted" id="poolInfo"></p>
+        <button id="newBtn" class="btn btn-primary">New exam</button>
+    </div>
+
+    <div class="card">
+        <h3>History</h3>
+        <p id="unseenInfo"></p>
+        <div class="row">
+            <label>Retake exam by ID <input type="text" id="retakeId" list="examIds"></label>
+            <datalist id="examIds"></datalist>
+            <button id="retakeBtn" class="btn btn-secondary btn-small">Retake</button>
+        </div>
+        <div class="row">
+            <button id="resetHistoryBtn" class="btn btn-danger btn-small">Reset history</button>
+            <button id="resetMistakesBtn" class="btn btn-danger btn-small">Reset mistakes</button>
+        </div>
+    </div>
+    </div>
+</div>
+
+<!-- EXAM SCREEN -->
+<div id="attemptScreen" class="hidden">
+    <div id="notices"></div>
+    <div id="summary" class="card hidden"></div>
+    <div class="instructions">
+        <strong>Multiple choice:</strong> round boxes = one answer; square boxes = mark every correct option.<br>
+        <strong>Short answer:</strong> type the word, phrase or number.<br>
+        <strong>Open questions:</strong> write your answer, then press <em>Reveal</em> and tick the key points your answer covered. Your AI grades them properly later ("did a new exam").
+    </div>
+    <div id="reportAlert" class="report-alert hidden"></div>
+    <div id="questions"></div>
+</div>
+
+<div class="footer"><a href="#" id="selfTestLink">Run self-test</a><pre id="selfTestOut" class="selftest hidden"></pre></div>
+
+<div class="controls-panel hidden" id="panel">
+    <div class="panel-container">
+        <div class="row" style="margin:0"><div class="score-display" id="scoreDisplay">–</div><div class="timer hidden" id="timer" aria-live="off"></div></div>
+        <div class="btn-group">
+            <button id="homeBtn" class="btn btn-secondary">Start screen</button>
+            <button id="clearBtn" class="btn btn-secondary">Clear Answers</button>
+            <button id="revealBtn" class="btn btn-secondary">Show Solutions</button>
+            <button id="submitBtn" class="btn btn-primary">Submit &amp; Evaluate</button>
+        </div>
+    </div>
+</div>
+
+<script src="generator.js"></script>
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    // Filled by boot() from the server: the subject list, then one subject's settings, bank and AI files.
+    let SUBJECTS = [], SUBJ = null, CODE = '', BASE = '', SCALE = null, SEC = {}, UNITS = [];
+    let BANK = [], byId = {}, TUTOR = [], DROP = new Set(), WRITTEN = [], NOTES = [];
+    const REVIEWED = new Map();
+    let K = {}, EXAM_MS = 0, EXAM_DAY = null, READY = 0;
+    let st = null;   // { exam, started, submitted, solutions, items: [{ id, section, order?, marks?, text?, revealed?, ticks? }] }
+
+    // ---------- storage: one namespace per subject ----------
+    const store = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+        del(k) { try { localStorage.removeItem(k); } catch {} }
+    };
+    const getMistakes = () => new Set(store.get(K.mistakes, []));
+    function setMistake(id, wrong) {
+        const m = getMistakes();
+        wrong ? m.add(id) : m.delete(id);
+        store.set(K.mistakes, [...m]);
+    }
+    const save = () => {
+        if (!st) return;
+        if (runFrom) { st.elapsed = elapsed(); runFrom = Date.now(); }   // fold running time in, keep running
+        store.set(K.inProgress, st);
+        if (st.submitted && !st.solutions) recordResult();
+    };
+    const post = async (path, body) => {
+        const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) });
+        if (!r.ok) throw new Error(await r.text());
+    };
+
+    // ---------- question helpers ----------
+    const isChoice = q => q.type === 'mcq' || q.type === 'tf';
+    const isSingle = q => q.type === 'tf' || !!q.single;
+    const isClosed = q => q.type !== 'open';
+    const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim();
+    function shortOk(q, text) {
+        if (!String(text).trim()) return false;
+        if (q.numeric) { const x = parseFloat(String(text).replace(',', '.')); return Number.isFinite(x) && Math.abs(x - q.numeric.value) <= (q.numeric.tol || 0); }
+        return (q.answers || []).some(a => norm(a) === norm(text));
+    }
+    const accepted = q => q.numeric ? `${q.numeric.value}${q.numeric.tol ? ` (± ${q.numeric.tol})` : ''}` : (q.answers || []).join(' / ');
+    const sectionOf = it => SEC[it.section] || SUBJ.exam.sections.find(s => s.types.includes(byId[it.id].type));
+
+    // ---------- timer: counts only while the exam is open, pauses on Home / closing the tab ----------
+    let runFrom = null, timerIv = null;
+    const elapsed = () => (st.elapsed || 0) + (runFrom ? Date.now() - runFrom : 0);
+    const hms = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+    function timerText(ms) {
+        if (!st.timer) return `⏱ ${hms(ms)}`;
+        return ms <= EXAM_MS ? `⏱ ${hms(EXAM_MS - ms)} left` : `⏱ overtime +${hms(ms - EXAM_MS)}`;
+    }
+    function timerTick() {
+        const ms = elapsed(), t = $('timer');
+        t.textContent = timerText(ms);
+        t.classList.toggle('over', !!st.timer && ms > EXAM_MS);
+        if (Math.floor(ms / 1000) % 10 === 0) save();
+    }
+    function timerStart() {
+        $('timer').classList.remove('hidden');
+        if (st.submitted || st.solutions) { $('timer').textContent = `⏱ ${hms(st.elapsed || 0)} used`; $('timer').classList.remove('over'); return; }
+        if (!runFrom) { runFrom = Date.now(); timerIv = setInterval(timerTick, 1000); }
+        timerTick();
+    }
+    function timerStop() {
+        if (!runFrom) return;
+        st.elapsed = elapsed(); runFrom = null; clearInterval(timerIv);
+    }
+
+    // ---------- results & progress ----------
+    // One entry per graded attempt: { key, kind, date, grade (on the subject's scale), max (points), answers: [{ id, u, t, f, p, m? }] }
+    function recordResult() {
+        const sc = score(), key = `${st.exam.id}@${st.started}`;
+        const answers = st.items.filter(it => isClosed(byId[it.id]) || it.revealed).map(it => {
+            const q = byId[it.id], p = sc.per[it.id];
+            return { id: it.id, u: q.unit, t: q.type, f: Math.max(0, p.s / p.max), p: p.max,
+                     ...(isChoice(q) ? { m: [...it.marks] } : q.type === 'short' ? { m: it.text } : {}) };
+        });
+        const list = store.get(K.results, []).filter(r => r.key !== key);
+        list.push({ key, kind: st.exam.kind, date: st.submittedAt || Date.now(), grade: sc.grade, time: st.elapsed || 0, answers, max: sc.max });
+        list.sort((a, b) => a.date - b.date);
+        store.set(K.results, list.slice(-300));
+    }
+    const avg = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+    // The AI's grades (write_up/grades.json, /10 per open answer) replace self-ticked open answers and correct the exam's grade.
+    function applyTutor(results) {
+        results = results.filter(r => !DROP.has(r.key.split('@')[0]));
+        if (!TUTOR.length) return results;
+        const out = results.map(r => ({ ...r, answers: r.answers.map(a => ({ ...a })) }));
+        for (const g of TUTOR) {
+            const r = out.find(x => x.key.split('@')[0] === g.exam), extra = [];
+            for (const [id, score] of Object.entries(g.grades || {})) {
+                if (!byId[id]) continue;
+                const f = score / 10, a = r && r.answers.find(x => x.id === id);
+                if (a) { if (r.max && a.p) r.grade += (f - a.f) * a.p * SCALE.max / r.max; a.f = f; }
+                else {   // unrevealed in the app: add it with its points
+                    const s = SUBJ.exam.sections.find(x => x.types.includes('open')), p = s ? s.points / s.count : 0;
+                    extra.push({ id, u: byId[id].unit, t: 'open', f, p });
+                    if (r && r.max) r.grade += f * p * SCALE.max / r.max;
+                }
+            }
+            if (r) r.answers.push(...extra);
+            else out.push({ key: `${g.exam}@ai`, kind: g.kind || 'exam', grade: typeof g.grade === 'number' ? g.grade : undefined,
+                            date: Date.parse(g.date) || 0, answers: extra });
+        }
+        return out.sort((a, b) => a.date - b.date);
+    }
+    function progress(results = applyTutor(store.get(K.results, []))) {
+        const sims = results.map(r => r.grade).filter(x => typeof x === 'number'), mean = avg(sims);
+        const un = {};
+        for (const u of UNITS) {
+            const all = results.flatMap(r => r.answers.filter(a => a.u === u.id));
+            const recent = all.slice(-20);
+            un[u.id] = { n: all.length, pct: recent.length >= 5 ? 100 * avg(recent.map(a => a.f)) : null,
+                         closed: avg(recent.filter(a => a.t !== 'open').map(a => a.f)), open: avg(recent.filter(a => a.t === 'open').map(a => a.f)) };
+        }
+        const ids = UNITS.map(u => u.id);
+        const weak = ids.filter(u => un[u].pct !== null && un[u].pct < 50).sort((a, b) => un[a].pct - un[b].pct);
+        let state, reason;
+        if (sims.length < 3) { state = '⚪ Not enough data'; reason = `${sims.length} of 3 exams done. Do ${3 - sims.length} more for a first estimate.`; }
+        else if (mean < SCALE.pass) { state = '🔴 Not ready'; reason = `Average ${fmt(mean)}/${SCALE.max} is below the pass mark (${SCALE.pass}).` + (weak.length ? ` Weakest: ${weak.slice(0, 3).map(u => `${u} ${Math.round(un[u].pct)}%`).join(', ')}.` : ''); }
+        else if (mean < READY || weak.length) {
+            state = '🟡 Borderline';
+            reason = weak.length ? `${weak.map(u => `${u} at ${Math.round(un[u].pct)}%`).join(', ')}. Practise ${weak[0]}.` : `Average ${fmt(mean)}/${SCALE.max} passes, but below the "ready" mark (${fmt(READY)}).`;
+        } else { state = '🟢 Ready'; reason = `Average ${fmt(mean)}/${SCALE.max} and no unit below 50%. Keep it up with full simulations.`; }
+        const last = sims[sims.length - 1];
+        const trend = sims.length < 2 ? '' : last > mean + SCALE.max / 30 ? '↑ improving' : last < mean - SCALE.max / 30 ? '↓ dropping' : '→ steady';
+        return { sims: sims.length, mean, trend, un, weak, state, reason };
+    }
+    const practiseCounts = () => Object.fromEntries(SUBJ.exam.sections.map(s => [s.id, Math.max(1, Math.ceil(s.count / 2))]));
+    function renderProgress() {
+        const p = progress(), box = $('tabProgress');
+        let dayTxt = '';
+        if (EXAM_DAY) {
+            const days = Math.ceil((EXAM_DAY - new Date(new Date().toDateString())) / 864e5);
+            dayTxt = ' · ' + (days > 1 ? `${days} days to the exam (${SUBJ.exam.date})` : days === 1 ? 'Exam tomorrow' : days === 0 ? 'Exam day' : 'Exam date passed');
+        }
+        const pctCell = x => x === null ? '—' : `${Math.round(100 * x)}%`;
+        const rows = UNITS.slice().sort((a, b) => (p.un[a.id].pct ?? 101) - (p.un[b.id].pct ?? 101)).map(u => {
+            const r = p.un[u.id];
+            const bar = r.pct === null ? '—' : `<span class="minibar${r.pct < 50 ? ' weak' : ''}"><i style="width:${r.pct}%"></i></span>${Math.round(r.pct)}%`;
+            return `<tr><td><strong>${esc(u.id)}</strong> <span class="muted">${esc(u.name)}</span></td><td>${bar}</td><td>${r.pct === null ? '—' : pctCell(r.closed)}</td><td>${r.pct === null ? '—' : pctCell(r.open)}</td>
+                    <td>${r.n}</td><td><button class="btn btn-secondary btn-small" data-practise="${esc(u.id)}">Practise</button></td></tr>`;
+        }).join('');
+        const nG = TUTOR.reduce((n, g) => n + Object.keys(g.grades || {}).length, 0);
+        box.innerHTML = `<div class="card">
+                <h3>Preparedness</h3>
+                <div class="status">${p.state}</div><p>${esc(p.reason)}</p>
+                <div class="big">${p.mean === null ? `– / ${SCALE.max}` : `${fmt(p.mean)} / ${SCALE.max}`} <span class="muted">${p.trend}</span></div>
+                <div class="scorebar"><div class="fill" style="width:${p.mean === null ? 0 : Math.min(100, p.mean / SCALE.max * 100)}%"></div>
+                    <div class="pass" style="left:${SCALE.pass / SCALE.max * 100}%"><span>pass ${SCALE.pass}</span></div>
+                    <div class="ready" style="left:${READY / SCALE.max * 100}%"><span>ready ${fmt(READY)}</span></div></div>
+                <p class="muted">Average of all ${p.sims} exams done (simulations and practice)${dayTxt}</p>
+            </div>
+            <div class="card">
+                <h3>By unit</h3>
+                ${nG ? `<p class="muted">✍️ ${nG} open answers graded by your AI (<code>write_up/grades.json</code>) replace your self-ticks.</p>` : ''}
+                <p class="muted">Each unit's last 20 answered questions, from every graded session. "—" = fewer than 5 answered. Practise = a half-size set on that unit.</p>
+                <table class="lec"><thead><tr><th>Unit</th><th>Score</th><th>Closed</th><th>Open</th><th>Answered</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+            </div>
+            <div class="card"><button id="resetProgressBtn" class="btn btn-danger btn-small">Reset progress</button>
+                <span class="muted"> Deletes every saved result in this browser (exams, history and mistakes are kept).</span></div>`;
+        $('resetProgressBtn').onclick = () => { if (confirm('Delete all saved results and start the progress from zero?')) { store.del(K.results); renderProgress(); } };
+        box.querySelectorAll('[data-practise]').forEach(b => b.onclick = () => launch({
+            kind: 'practice', mode: 'balanced', counts: practiseCounts(), filters: { units: [b.dataset.practise], incPast: true, onlyPast: false, incExtra: true } }));
+    }
+    const TABS = ['new', 'progress', 'written', 'closed', 'reviewed', 'settings'];
+    function showTab(name) {
+        for (const t of TABS) {
+            const cap = t[0].toUpperCase() + t.slice(1);
+            $('tabBtn' + cap).setAttribute('aria-selected', name === t);
+            $('tab' + cap).classList.toggle('hidden', name !== t);
+        }
+        ({ progress: renderProgress, written: renderWritten, closed: renderClosed, reviewed: renderReviewed, settings: renderSettings })[name]?.();
+    }
+
+    // ---------- shared list helpers ----------
+    // markdown-lite: **bold**, "- " bullets, | tables |, line breaks
+    const md = t => esc(t || '').split('\n').map(l => {
+        if (/^\|[-| ]+\|$/.test(l.trim())) return '';
+        if (l.trim().startsWith('|')) return '<table><tr>' + l.trim().slice(1, -1).split('|').map(c => `<td>${c.trim()}</td>`).join('') + '</tr></table>';
+        return (l.startsWith('- ') ? '• ' + l.slice(2) : l) + '<br>';
+    }).join('').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/<\/table><table>/g, '');
+    const unitOrder = ids => UNITS.map(u => u.id).filter(u => ids.has(u));
+    const fillOnce = (sel, vals) => { if (sel.options.length === 1) vals.forEach(v => sel.add(new Option(v, v))); };
+    // "N still to review" in the filter bar and on the tab label
+    function leftCount(p, name, n, shown) {
+        $(p + 'Count').innerHTML = `<b>${n}</b> still to review${shown !== n ? ` <span class="muted">· ${shown} shown</span>` : ''}`;
+        $(p === 'w' ? 'tabBtnWritten' : 'tabBtnClosed').textContent = `${name} (${n})`;
+    }
+
+    // ---------- Written answers tab: the AI's corrections from write_up/written.json, newest exam first ----------
+    function renderWritten() {
+        const rowsAll = WRITTEN.filter(r => byId[r.id]);
+        fillOnce($('wUnit'), unitOrder(new Set(rowsAll.map(r => byId[r.id].unit))));
+        fillOnce($('wExam'), [...new Set(rowsAll.map(r => r.exam))]);
+        fillOnce($('wQuestion'), [...new Set(rowsAll.map(r => r.id))].sort());
+        const [U, E, Q, low] = [$('wUnit').value, $('wExam').value, $('wQuestion').value, $('wLow').checked];
+        const left = rowsAll.filter(r => !REVIEWED.has(r.exam + '|' + r.id));
+        const rows = left.filter(r => (!U || byId[r.id].unit === U) && (!E || r.exam === E) && (!Q || r.id === Q) && (!low || r.score < 6))
+                         .sort((a, b) => b.date.localeCompare(a.date));
+        leftCount('w', 'Written answers', left.length, rows.length);
+        $('wList').innerHTML = !rowsAll.length ? '<div class="card muted">No graded written answers yet. After an exam, tell your AI "did a new exam".</div>'
+            : !left.length ? '<div class="card muted">All reviewed. New answers appear here after the next graded exam.</div>'
+            : !rows.length ? '<div class="card muted">No answers match these filters.</div>'
+            : rows.map(r => wCard(r, true)).join('');
+    }
+    function wCard(r, box) {
+        const q = byId[r.id];
+        return `<div class="card w-card">${box ? reviewBox(r.exam + '|' + r.id) : ''}
+                <div><span class="w-score ${r.score < 6 ? 'low' : 'ok'}">${r.score}/10</span>
+                    <strong>${esc(r.id)}</strong> · ${esc(q.unit)} · ${esc(q.topic)} <span class="muted">· ${esc(r.exam)} · ${esc(r.date.slice(0, 10))}</span></div>
+                <h4>Question</h4><div>${esc(q.question)}</div>
+                <h4>Your answer</h4><div class="w-answer">${r.answer ? esc(r.answer) : '<span class="muted">(blank)</span>'}</div>
+                ${r.missing ? `<h4>Missing</h4><div>${md(r.missing)}</div>` : ''}
+                ${r.wrong ? `<h4>Wrong</h4><div>${md(r.wrong)}</div>` : ''}
+                <h4>Model answer</h4><div>${md(r.model)}</div></div>`;
+    }
+
+    // ---------- Closed questions tab: every slip on MCQ, true/false and short answers, from every run, newest first ----------
+    // Answers come from this browser's results (saved on submit); the AI's "why" notes come from write_up/closed.json.
+    function closedSlips() {
+        const all = new Map();
+        for (const r of store.get(K.results, [])) {
+            const exam = r.key.split('@')[0], d = stamp(new Date(r.date)), date = `${d.date}T${d.time}`;
+            if (DROP.has(exam)) continue;
+            for (const a of r.answers) {
+                const q = byId[a.id];
+                if (!q || !isClosed(q) || a.m === undefined) continue;
+                const wrongMark = isChoice(q) && a.m.some(i => !q.correct.includes(i));
+                if (a.f < 1 - 1e-9 || wrongMark) all.set(exam + '|' + a.id, { exam, date, id: a.id, m: a.m, f: a.f, p: a.p });
+            }
+        }
+        for (const n of NOTES) { const k = n.exam + '|' + n.id; all.set(k, { ...n, ...all.get(k), why: n.why }); }
+        return [...all.values()].filter(s => byId[s.id]).sort((a, b) => b.date.localeCompare(a.date));
+    }
+    function renderClosed() {
+        const slips = closedSlips(), un = s => byId[s.id].unit;
+        fillOnce($('cUnit'), unitOrder(new Set(slips.map(un))));
+        fillOnce($('cExam'), [...new Set(slips.map(s => s.exam))]);
+        fillOnce($('cQuestion'), [...new Set(slips.map(s => s.id))].sort());
+        const [U, E, Q, zero] = [$('cUnit').value, $('cExam').value, $('cQuestion').value, $('cZero').checked];
+        const left = slips.filter(s => !REVIEWED.has(s.exam + '|' + s.id));
+        const rows = left.filter(s => (!U || un(s) === U) && (!E || s.exam === E) && (!Q || s.id === Q) && (!zero || s.f < 1e-9));
+        leftCount('c', 'Closed questions', left.length, rows.length);
+        $('cList').innerHTML = !slips.length ? '<div class="card muted">No slips on closed questions yet.</div>'
+            : !left.length ? '<div class="card muted">All reviewed. New answers appear here after your next exam.</div>'
+            : !rows.length ? '<div class="card muted">No questions match these filters.</div>'
+            : rows.map(s => cCard(s, true)).join('');
+    }
+    function cCard(s, box) {
+        const q = byId[s.id];
+        const body = isChoice(q)
+            ? q.options.map((o, i) => { const mk = s.m.includes(i), ok = q.correct.includes(i);
+                const [c, ic] = mk ? (ok ? ['hit', '✔'] : ['bad', '✘']) : (ok ? ['miss', '○'] : ['idle', '·']);
+                return `<div class="m-opt ${c}">${ic} ${esc(o)}</div>`; }).join('')
+            : `<div class="m-opt ${s.f >= 1 - 1e-9 ? 'hit' : 'bad'}">Your answer: ${s.m ? esc(s.m) : '<span class="muted">(blank)</span>'}</div>
+               <div class="m-opt miss">Accepted: ${esc(accepted(q))}</div>`;
+        return `<div class="card w-card">${box ? reviewBox(s.exam + '|' + s.id) : ''}
+                <div><span class="w-score ${s.f < 1 - 1e-9 ? 'low' : 'ok'}">${fmt(s.f * s.p)}/${fmt(s.p)}</span>
+                    <strong>${esc(s.id)}</strong> · ${esc(q.unit)} · ${esc(q.topic)} <span class="muted">· ${esc(s.exam)} · ${esc(s.date.slice(0, 10))}</span></div>
+                <h4>${esc(q.question)}</h4>${body}
+                <h4>Bank</h4><div>${esc(q.explanation || '')}</div>
+                ${s.why ? `<h4>Why</h4><div>${md(s.why)}</div>` : '<p class="muted">Your AI\'s explanation appears after grading ("did a new exam").</p>'}</div>`;
+    }
+
+    // ---------- Reviewed tab: answers ticked as reviewed (write_up/reviewed.json via serve.py), newest tick first ----------
+    // One-way on purpose: to undo a tick, delete its entry from write_up/reviewed.json (see GUIDE.md).
+    const reviewBox = key => `<label class="r-box"><input type="checkbox" data-review="${esc(key)}"> Reviewed</label>`;
+    async function markReviewed(box) {
+        try {
+            await post('api/reviewed', { subject: CODE, key: box.dataset.review });
+            REVIEWED.set(box.dataset.review, new Date().toISOString());
+            renderWritten(); renderClosed(); renderReviewed();
+        } catch (e) { box.checked = false; alert('Not saved: is python serve.py running? (' + e.message + ')'); }
+    }
+    function renderReviewed() {
+        const items = [...WRITTEN.map(r => ({ t: 'w', r, s: r.score + '/10' })), ...closedSlips().map(r => ({ t: 'c', r, s: fmt(r.f * r.p) + '/' + fmt(r.p) }))]
+            .filter(x => byId[x.r.id] && REVIEWED.has(x.r.exam + '|' + x.r.id))
+            .map(x => ({ ...x, at: REVIEWED.get(x.r.exam + '|' + x.r.id), q: byId[x.r.id] }));
+        const fill = (sel, vals) => { const keep = sel.value; sel.length = 1; vals.forEach(v => sel.add(new Option(v, v))); sel.value = keep; };
+        fill($('rUnit'), unitOrder(new Set(items.map(x => x.q.unit))));
+        fill($('rExam'), [...new Set(items.map(x => x.r.exam))]);
+        const [T, U, E] = [$('rType').value, $('rUnit').value, $('rExam').value];
+        const rows = items.filter(x => (!T || x.t === T) && (!U || x.q.unit === U) && (!E || x.r.exam === E)).sort((a, b) => b.at.localeCompare(a.at));
+        const nW = items.filter(x => x.t === 'w').length;
+        $('rCount').innerHTML = `<b>${items.length}</b> reviewed <span class="muted">(${nW} written · ${items.length - nW} closed${rows.length !== items.length ? ` · ${rows.length} shown` : ''})</span>`;
+        $('tabBtnReviewed').textContent = `Reviewed (${items.length})`;
+        $('rList').innerHTML = !items.length ? '<div class="card muted">Nothing reviewed yet. Tick "Reviewed" on an answer in Written answers or Closed questions.</div>'
+            : !rows.length ? '<div class="card muted">No answers match these filters.</div>'
+            : rows.map(x => `<details class="card r-row"><summary><span class="w-score ok">${x.t === 'w' ? 'Written' : 'Closed'}</span>
+                <strong>${esc(x.r.id)}</strong> · ${esc(x.q.topic)} · ${esc(x.s)} <span class="muted">· ${esc(x.r.exam)} · reviewed ${esc(x.at.slice(0, 10))}</span></summary>
+                ${x.t === 'w' ? wCard(x.r, false) : cCard(x.r, false)}</details>`).join('');
+    }
+
+    // ---------- Settings tab: subject settings, teacher-style note, prompts (all saved to files by serve.py) ----------
+    async function renderSettings() {
+        const box = $('tabSettings'), ex = SUBJ.exam;
+        const [noteR, names] = await Promise.all([fetch(BASE + 'SUBJECT.md', { cache: 'no-store' }), getJSON('api/prompts', [])]);
+        const note = noteR.ok ? await noteR.text() : '';
+        const secRow = s => `<tr><td><input type="text" data-f="id" value="${esc(s.id)}"></td><td><input type="text" data-f="name" value="${esc(s.name)}"></td>
+            <td><input type="text" data-f="types" value="${esc(s.types.join(', '))}" title="mcq, tf, short, open"></td>
+            <td><input type="number" data-f="count" min="1" value="${s.count}"></td><td><input type="number" data-f="points" min="0" step="any" value="${s.points}"></td>
+            <td><select data-f="scoring"><option value="partial">partial</option><option value="all" ${s.scoring === 'all' ? 'selected' : ''}>all-or-nothing</option></select></td>
+            <td><input type="number" data-f="penalty" min="0" step="any" value="${s.penalty || 0}"></td><td><button class="btn btn-danger btn-small" data-del>✕</button></td></tr>`;
+        box.innerHTML = `<div class="card">
+                <h3>Subject: ${esc(CODE)}</h3>
+                <p class="muted">Saved to <code>subjects/${esc(CODE)}/subject.json</code>. Your AI reads the same file.</p>
+                <div class="set-grid">
+                    <label>Name</label><input type="text" id="sName" value="${esc(SUBJ.name)}">
+                    <label>Teacher</label><input type="text" id="sTeacher" value="${esc(SUBJ.teacher || '')}">
+                    <label>Exam date</label><input type="date" id="sDate" value="${esc(ex.date || '')}">
+                    <label>Duration (minutes)</label><input type="number" id="sMinutes" min="0" value="${ex.minutes || 0}">
+                    <label>Grade scale</label><span>max <input type="number" id="sMax" min="1" step="any" value="${SCALE.max}">
+                        pass <input type="number" id="sPass" min="0" step="any" value="${SCALE.pass}">
+                        ready <input type="number" id="sReady" min="0" step="any" value="${SCALE.ready ?? ''}" placeholder="auto"></span>
+                </div>
+                <h3 style="margin-top:16px">Exam sections</h3>
+                <p class="muted">types: mcq, tf, short, open · points = the whole section · penalty = share of a question's points lost per wrong mark (0 = none).</p>
+                <table class="lec" id="secTable"><thead><tr><th>Id</th><th>Name</th><th>Types</th><th>Count</th><th>Points</th><th>MCQ scoring</th><th>Penalty</th><th></th></tr></thead>
+                    <tbody>${ex.sections.map(secRow).join('')}</tbody></table>
+                <button class="btn btn-secondary btn-small" id="addSec">Add section</button>
+                <h3 style="margin-top:16px">Units</h3>
+                <p class="muted">Weight = how many questions this unit gets in a balanced exam, relative to the others (0 = never).</p>
+                <table class="lec" id="unitTable"><thead><tr><th>Id</th><th>Name</th><th>Weight</th></tr></thead>
+                    <tbody>${UNITS.map(u => `<tr data-id="${esc(u.id)}"><td>${esc(u.id)}</td><td><input type="text" data-f="name" value="${esc(u.name)}"></td>
+                        <td><input type="number" data-f="weight" min="0" step="any" value="${u.weight ?? 1}"></td></tr>`).join('')}</tbody></table>
+                <div class="row"><button class="btn btn-primary" id="saveSubject">Save subject settings</button><span id="subjMsg" class="muted"></span></div>
+            </div>
+            <div class="card">
+                <h3>Teacher style and scope (SUBJECT.md)</h3>
+                <p class="muted">How this teacher grades, what is not examined, answers still unconfirmed. Every prompt tells the AI to follow it.</p>
+                <textarea id="noteText" class="code">${esc(note)}</textarea>
+                <div class="row"><button class="btn btn-primary" id="saveNote">Save SUBJECT.md</button><span id="noteMsg" class="muted"></span></div>
+            </div>
+            <div class="card">
+                <h3>Prompts</h3>
+                <p class="muted">What your AI does when you say the phrase. Shared by every subject; saved to <code>prompts/</code>.</p>
+                <div class="row"><select id="promptPick">${names.map(n => `<option>${esc(n)}</option>`).join('')}</select>
+                    <span class="muted">Say: <b id="promptPhrase"></b></span></div>
+                <textarea id="promptText" class="code"></textarea>
+                <div class="row"><button class="btn btn-primary" id="savePrompt">Save</button>
+                    <button class="btn btn-secondary" id="resetPrompt">Reset to default</button>
+                    <button class="btn btn-secondary" id="copyPrompt">Copy</button><span id="promptMsg" class="muted"></span></div>
+            </div>
+            ${SUBJECTS.some(s => s.code === 'DEMO') ? `<div class="card"><h3>Demo subject</h3>
+                <p class="muted">Done with the demo? Remove it. The full process stays in <code>GUIDE.md</code>.</p>
+                <button class="btn btn-danger" id="removeDemo">Remove the demo subject</button></div>` : ''}`;
+        const flash = (id, t) => { $(id).textContent = t; setTimeout(() => $(id).textContent = '', 4000); };
+        box.querySelector('#secTable').addEventListener('click', e => { if (e.target.dataset.del !== undefined) e.target.closest('tr').remove(); });
+        $('addSec').onclick = () => $('secTable').tBodies[0].insertAdjacentHTML('beforeend', secRow({ id: '', name: '', types: ['mcq'], count: 1, points: 1, scoring: 'partial' }));
+        $('saveSubject').onclick = async () => {
+            const num = id => parseFloat($(id).value);
+            const sections = [...$('secTable').tBodies[0].rows].map(tr => {
+                const v = f => tr.querySelector(`[data-f=${f}]`).value.trim();
+                const s = { id: v('id'), name: v('name'), types: v('types').split(/[\s,]+/).filter(Boolean), count: parseInt(v('count')), points: parseFloat(v('points')), scoring: v('scoring') };
+                if (parseFloat(v('penalty')) > 0) s.penalty = parseFloat(v('penalty'));
+                return s;
+            });
+            const bad = sections.find(s => !s.id || !s.name || !s.types.length || s.types.some(t => !['mcq', 'tf', 'short', 'open'].includes(t)) || !(s.count >= 1) || !(s.points > 0));
+            if (bad || !sections.length || new Set(sections.map(s => s.id)).size !== sections.length) return flash('subjMsg', '⚠️ Every section needs a unique id, a name, valid types, count ≥ 1 and points > 0.');
+            if (!(num('sMax') > 0) || !(num('sPass') >= 0) || num('sPass') > num('sMax')) return flash('subjMsg', '⚠️ The pass mark must be between 0 and max.');
+            const next = { ...SUBJ, name: $('sName').value.trim() || SUBJ.name, teacher: $('sTeacher').value.trim(),
+                exam: { ...ex, date: $('sDate').value, minutes: parseInt($('sMinutes').value) || 0,
+                        scale: { max: num('sMax'), pass: num('sPass'), ...(Number.isFinite(num('sReady')) ? { ready: num('sReady') } : {}) }, sections },
+                units: UNITS.map(u => { const tr = $('unitTable').querySelector(`tr[data-id="${CSS.escape(u.id)}"]`);
+                    return { ...u, name: tr.querySelector('[data-f=name]').value.trim() || u.name, weight: Math.max(0, parseFloat(tr.querySelector('[data-f=weight]').value) || 0) }; }) };
+            try { await post('api/file', { path: `subjects/${CODE}/subject.json`, text: JSON.stringify(next, null, 2) + '\n' }); location.reload(); }
+            catch (e) { flash('subjMsg', '⚠️ Not saved: ' + e.message); }
+        };
+        $('saveNote').onclick = async () => {
+            try { await post('api/file', { path: `subjects/${CODE}/SUBJECT.md`, text: $('noteText').value }); flash('noteMsg', '✓ Saved'); }
+            catch (e) { flash('noteMsg', '⚠️ Not saved: ' + e.message); }
+        };
+        const loadPrompt = async () => {
+            const n = $('promptPick').value; if (!n) return;
+            $('promptText').value = await (await fetch(`prompts/${n}.md`, { cache: 'no-store' })).text();
+            $('promptPhrase').textContent = '"' + n.replace(/-/g, ' ') + '"';
+        };
+        $('promptPick').onchange = loadPrompt; loadPrompt();
+        $('savePrompt').onclick = async () => {
+            try { await post('api/file', { path: `prompts/${$('promptPick').value}.md`, text: $('promptText').value }); flash('promptMsg', '✓ Saved'); }
+            catch (e) { flash('promptMsg', '⚠️ Not saved: ' + e.message); }
+        };
+        $('resetPrompt').onclick = async () => {
+            const r = await fetch(`prompts/defaults/${$('promptPick').value}.md`, { cache: 'no-store' });
+            if (!r.ok) return flash('promptMsg', 'No default for this prompt.');
+            $('promptText').value = await r.text(); flash('promptMsg', 'Default loaded: press Save to keep it.');
+        };
+        $('copyPrompt').onclick = async () => { try { await navigator.clipboard.writeText($('promptText').value); flash('promptMsg', '✓ Copied'); } catch { $('promptText').select(); flash('promptMsg', 'Press Ctrl+C to copy.'); } };
+        if ($('removeDemo')) $('removeDemo').onclick = async () => {
+            if (!confirm('Delete the demo subject (subjects/DEMO) for good?')) return;
+            try { await post('api/remove-demo', {}); localStorage.removeItem('examtwin.subject'); location.reload(); }
+            catch (e) { alert('Not removed: ' + e.message); }
+        };
+    }
+
+    // ---------- helpers ----------
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = x => (Math.round(x * 100) / 100).toFixed(2).replace(/\.00$/, '');
+    const LETTERS = 'ABCDEFGH';
+    const stamp = (d = new Date()) => {
+        const p = n => String(n).padStart(2, '0');
+        const date = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+        return { date, time: `${p(d.getHours())}:${p(d.getMinutes())}`, file: `${date}_${p(d.getHours())}${p(d.getMinutes())}` };
+    };
+    const kindName = k => ({ exam: 'Exam simulation', practice: 'Practice', retry: 'Retry mistakes' }[k]);
+    const modeLabel = ex => ex.kind === 'exam' ? `${kindName(ex.kind)} (${ex.mode}${ex.only && SEC[ex.only] ? `, only ${SEC[ex.only].name}` : ''})` : kindName(ex.kind);
+    async function getJSON(path, d) { try { const r = await fetch(path, { cache: 'no-store' }); return r.ok ? await r.json() : d; } catch { return d; } }
+
+    // ---------- start-screen selections ----------
+    const kind = () => document.querySelector('input[name=kind]:checked').value;
+    const gen = () => document.querySelector('input[name=gen]:checked').value;
+    const only = () => (document.querySelector('input[name=only]:checked') || {}).value || '';
+    const filters = () => ({ units: UNITS.map(u => u.id).filter(id => $('unit_' + id).checked),
+        incPast: $('incPast').checked, onlyPast: $('onlyPast').checked, incExtra: $('incExtra').checked });
+
+    // ---------- exam lifecycle ----------
+    function startFrom(exam) {
+        st = {
+            exam, started: Date.now(), submitted: false, solutions: false, elapsed: 0,
+            timer: exam.kind === 'exam' && EXAM_MS > 0 && $('useTimer').checked,   // countdown for simulations, stopwatch otherwise
+            items: exam.items.filter(it => byId[it.id]).map(it => {
+                const q = byId[it.id];
+                return isChoice(q) ? { id: it.id, section: it.section, order: it.order, marks: [] }
+                     : q.type === 'short' ? { id: it.id, section: it.section, text: '' }
+                     : { id: it.id, section: it.section, text: '', revealed: false, ticks: q.keyPoints.map(() => false) };
+            })
+        };
+        save(); showAttempt();
+    }
+    const newExam = () => launch({ kind: kind(), mode: gen(), only: only(), filters: filters(),
+        counts: Object.fromEntries(SUBJ.exam.sections.map(s => [s.id, +$('n_' + s.id).value || 0])) });
+    function launch(opts) {
+        const exam = Generator.generateExam({ subject: SUBJ, bank: BANK, ...opts, seen: store.get(K.seen, {}), mistakes: [...getMistakes()] });
+        if (!exam.items.length) { alert('No questions match this selection.'); return; }
+        const list = store.get(K.exams, []).filter(e => e.id !== exam.id);
+        list.push(exam);
+        store.set(K.exams, list.slice(-50));
+        startFrom(exam);
+    }
+    function retake() {
+        const id = $('retakeId').value.trim().toUpperCase();
+        const exam = store.get(K.exams, []).find(e => e.id === id);
+        if (!exam) { alert(`No saved exam with ID ${id}. Only the last 50 are kept.`); return; }
+        startFrom(exam);
+    }
+
+    // Points per question = section points / section count. Wrong marks cost `penalty` × the question's points;
+    // a section never goes below 0. grade = points scored / points possible × scale max.
+    function score() {
+        const per = {}, secs = {};
+        let wrongMarks = 0, totalMarks = 0;
+        for (const it of st.items) {
+            const q = byId[it.id], s = sectionOf(it), pts = s.points / s.count, pen = s.penalty || 0;
+            let r;
+            if (isChoice(q)) {
+                const hit = it.marks.filter(i => q.correct.includes(i)).length, wrong = it.marks.length - hit, C = q.correct.length;
+                const full = hit === C && wrong === 0;
+                const sc = s.scoring === 'all' ? (full ? pts : it.marks.length ? -pts * pen : 0) : pts * hit / C - pts * pen * wrong;
+                r = { s: sc, max: pts, hit, wrong, full };
+                wrongMarks += wrong; totalMarks += it.marks.length;
+            } else if (q.type === 'short') {
+                const ok = shortOk(q, it.text), given = !!it.text.trim();
+                r = { s: ok ? pts : given ? -pts * pen : 0, max: pts, full: ok, wrong: given && !ok ? 1 : 0 };
+            } else {
+                const t = it.ticks.filter(Boolean).length;
+                r = { s: it.revealed ? pts * t / it.ticks.length : 0, max: pts, ticked: t, full: it.revealed && t === it.ticks.length };
+            }
+            per[it.id] = r;
+            const g = secs[s.id] || (secs[s.id] = { name: s.name, got: 0, max: 0 });
+            g.got += r.s; g.max += pts;
+        }
+        let total = 0, max = 0;
+        for (const g of Object.values(secs)) { g.got = Math.max(0, g.got); total += g.got; max += g.max; }
+        return { per, secs, total, max, wrongMarks, totalMarks, grade: max ? total * SCALE.max / max : 0 };
+    }
+
+    // ---------- rendering ----------
+    function showAttempt() {
+        $('startScreen').classList.add('hidden');
+        $('attemptScreen').classList.remove('hidden');
+        $('panel').classList.remove('hidden');
+        $('reportAlert').classList.add('hidden');
+        $('examIdBadge').textContent = `Exam ID ${st.exam.id} · ${modeLabel(st.exam)}`;
+        $('examIdBadge').classList.remove('hidden');
+        timerStart();
+        const n = st.exam.notices || [];
+        $('notices').innerHTML = (st.exam.warning ? `<div class="notice warn">⚠️ ${esc(st.exam.warning)}</div>` : '') +
+            (n.length ? `<div class="notice"><strong>Notices:</strong><br>${n.map(esc).join('<br>')}</div>` : '');
+        render();
+        window.scrollTo({ top: 0 });
+    }
+    function showStart() {
+        if (st) timerStop();
+        $('timer').classList.add('hidden');
+        $('attemptScreen').classList.add('hidden');
+        $('panel').classList.add('hidden');
+        $('examIdBadge').classList.add('hidden');
+        $('startScreen').classList.remove('hidden');
+        refreshStart();
+        renderWritten(); renderClosed(); renderReviewed();   // the exam just done may add slips: refresh the tab counts
+        window.scrollTo({ top: 0 });
+    }
+
+    function render() {
+        const sc = score();
+        const evald = st.submitted || st.solutions;
+        const box = $('questions');
+        box.innerHTML = '';
+        let n = 0, lastSec = null;
+        for (const it of st.items) {
+            const q = byId[it.id], s = sectionOf(it);
+            if (s.id !== lastSec) {
+                const h = document.createElement('h3');
+                const per = s.points / s.count;
+                h.textContent = `${s.name} (${fmt(per)} pt${per === 1 ? '' : 's'} each${s.penalty ? `, −${fmt(s.penalty * per)} per wrong answer` : ''})`;
+                box.appendChild(h); lastSec = s.id;
+            }
+            n++;
+            const div = document.createElement('div');
+            div.className = 'question' + (evald ? ' locked' : '') + (isSingle(q) ? ' single' : '');
+            div.dataset.id = it.id;
+            const p = sc.per[it.id];
+            const graded = st.submitted && (isClosed(q) || it.revealed);
+            if (graded) div.classList.add(p.full && !(p.wrong > 0) ? 'correct-question' : p.s > 0 ? 'partial-question' : 'incorrect-question');
+            const tag = q.source === 'past-exam' ? '<span class="tag">past exam</span>' : q.source === 'extra' ? '<span class="tag" style="background:#f1f3f4;color:#5f6368">extra</span>' : '';
+            const scoreTxt = graded ? `<span class="qscore">${fmt(p.s)} / ${fmt(p.max)}</span>` : '';
+            let html = `<div class="qmeta">${scoreTxt}${esc(q.id)} · ${esc(q.unit)} · ${esc(q.topic)}${tag}</div>
+                        <div class="question-text">${n}. ${esc(q.question)}</div>`;
+            if (isChoice(q)) {
+                const order = it.order || q.options.map((_, i) => i);
+                html += '<ul class="options">' + order.map((oi, k) => {
+                    const marked = it.marks.includes(oi), good = q.correct.includes(oi);
+                    let cls = marked ? ' selected' : '';
+                    if (st.submitted) cls += marked ? (good ? ' correct' : ' incorrect') : (good ? ' missed' : '');
+                    else if (st.solutions && good) cls += ' correct';
+                    return `<li class="option${cls}" data-oi="${oi}"><div class="checkbox"></div><span><span class="letter">${LETTERS[k]})</span>${esc(q.options[oi])}</span></li>`;
+                }).join('') + '</ul>';
+                if (evald) html += `<div class="feedback">${esc(q.explanation)}<div class="refs">Refs: ${esc(q.refs.join(' · '))}</div></div>`;
+            } else if (q.type === 'short') {
+                const cls = st.submitted ? (p.full ? ' ok' : ' bad') : '';
+                html += `<input type="text" class="short${cls}" placeholder="Your answer" value="${esc(it.text)}" ${evald ? 'readonly' : ''}>`;
+                if (evald) html += `<div class="feedback"><strong>Accepted:</strong> ${esc(accepted(q))}<br>${esc(q.explanation)}<div class="refs">Refs: ${esc(q.refs.join(' · '))}</div></div>`;
+            } else {
+                html += `<textarea placeholder="Write your answer here..." ${evald ? 'readonly' : ''}>${esc(it.text)}</textarea>`;
+                if (it.revealed || st.solutions) {
+                    html += `<div class="feedback"><strong>Model answer</strong><div class="model">${esc(q.modelAnswer)}</div>
+                        <strong>Key points${it.revealed ? ': tick the ones your answer covered' : ''}</strong>` +
+                        q.keyPoints.map((kp, i) => `<label class="kp"><input type="checkbox" data-kp="${i}" ${it.ticks[i] ? 'checked' : ''} ${it.revealed ? '' : 'disabled'}>
+                            <span>${esc(kp.text)}<span class="ref">${esc(kp.ref)}</span></span></label>`).join('') +
+                        `<div class="refs">Refs: ${esc(q.refs.join(' · '))}</div></div>`;
+                } else {
+                    html += `<div style="margin-top:8px"><button class="btn btn-secondary btn-small reveal" ${it.text.trim() || st.submitted ? '' : 'disabled'}>Reveal</button>
+                             <span class="muted"> (write something first)</span></div>`;
+                }
+            }
+            div.innerHTML = html;
+            box.appendChild(div);
+        }
+        renderScore(sc);
+    }
+
+    function renderScore(sc) {
+        const sum = $('summary');
+        $('submitBtn').textContent = st.finished || st.solutions ? 'Back to start' : st.submitted ? 'Save report + write-up' : 'Submit & Evaluate';
+        $('submitBtn').className = 'btn ' + (st.solutions ? 'btn-danger' : 'btn-primary');
+        $('revealBtn').disabled = st.submitted || st.solutions;
+        if (!st.submitted) {
+            sum.classList.add('hidden');
+            $('scoreDisplay').textContent = `${st.exam.id} · ${st.items.length} questions`;
+            return;
+        }
+        const pending = st.items.filter(it => byId[it.id].type === 'open' && !it.revealed).length;
+        const prec = sc.totalMarks ? Math.round(100 * (sc.totalMarks - sc.wrongMarks) / sc.totalMarks) : 100;
+        const headline = `${fmt(sc.grade)} / ${SCALE.max}`;
+        $('scoreDisplay').textContent = headline;
+        sum.classList.remove('hidden');
+        sum.innerHTML = `<div class="big">${headline} ${sc.grade >= SCALE.pass ? '✅' : '❌'}</div>
+            <div class="scorebar"><div class="fill" style="width:${Math.min(100, sc.grade / SCALE.max * 100)}%"></div><div class="pass" style="left:${SCALE.pass / SCALE.max * 100}%"><span>pass ${SCALE.pass}</span></div></div>
+            <div>${Object.values(sc.secs).map(g => `${esc(g.name)}: <strong>${fmt(g.got)} / ${fmt(g.max)}</strong>`).join(' · ')} · points ${fmt(sc.total)} / ${fmt(sc.max)}</div>
+            ${sc.totalMarks ? `<div>Precision: <strong>${sc.wrongMarks}</strong> wrong mark${sc.wrongMarks === 1 ? '' : 's'} · ${prec}% of your marks were correct</div>` : ''}
+            <div>Time: <strong>${hms(st.elapsed || 0)}</strong>${st.timer ? ` of ${hms(EXAM_MS)}${st.elapsed > EXAM_MS ? ` (overtime +${hms(st.elapsed - EXAM_MS)})` : ''}` : ''}</div>
+            ${st.exam.kind === 'exam' && 'avgBefore' in st ? (pr => `<div style="margin-top:6px">Progress: average ${st.avgBefore === null ? '–' : fmt(st.avgBefore)} → <strong>${fmt(pr.mean)}</strong> / ${SCALE.max} (${pr.state}). See the Progress tab.</div>`)(progress()) : ''}
+            ${pending ? `<div style="color:#b06000;margin-top:6px">${pending} open question${pending === 1 ? '' : 's'} not revealed yet: press Reveal and tick the key points to score them.</div>` : ''}`;
+    }
+
+    // ---------- events on questions ----------
+    $('questions').addEventListener('click', e => {
+        const qd = e.target.closest('.question'); if (!qd) return;
+        const it = st.items.find(x => x.id === qd.dataset.id), q = byId[it.id];
+        const opt = e.target.closest('.option');
+        if (opt && !st.submitted && !st.solutions) {
+            const oi = +opt.dataset.oi;
+            it.marks = it.marks.includes(oi) ? it.marks.filter(x => x !== oi) : isSingle(q) ? [oi] : [...it.marks, oi];
+            qd.querySelectorAll('.option').forEach(o => o.classList.toggle('selected', it.marks.includes(+o.dataset.oi)));
+            save(); return;
+        }
+        if (e.target.classList.contains('reveal')) {
+            it.revealed = true;
+            if (it.text.trim()) setMistake(it.id, true);   // stays a mistake until every key point is ticked
+            save(); render();
+        }
+    });
+    $('questions').addEventListener('input', e => {
+        if (e.target.tagName !== 'TEXTAREA' && !e.target.classList.contains('short')) return;
+        const qd = e.target.closest('.question');
+        const it = st.items.find(x => x.id === qd.dataset.id);
+        it.text = e.target.value;
+        const b = qd.querySelector('.reveal'); if (b) b.disabled = !it.text.trim();
+        save();
+    });
+    $('questions').addEventListener('change', e => {
+        if (e.target.dataset.kp === undefined) return;
+        const it = st.items.find(x => x.id === e.target.closest('.question').dataset.id);
+        it.ticks[+e.target.dataset.kp] = e.target.checked;
+        if (it.text.trim()) setMistake(it.id, !it.ticks.every(Boolean));
+        save();
+        if (st.submitted) render();
+    });
+
+    // ---------- panel buttons ----------
+    $('submitBtn').addEventListener('click', () => {
+        if (st.finished || st.solutions) { $('reportAlert').classList.add('hidden'); store.del(K.inProgress); st = null; showStart(); return; }
+        if (st.submitted) return finish();
+        const blank = st.items.filter(it => { const q = byId[it.id]; return isChoice(q) ? !it.marks.length : q.type === 'short' && !it.text.trim(); }).length;
+        if (blank && !confirm(`${blank} closed question(s) have no answer. Submit anyway?`)) return;
+        const pending = st.items.filter(it => byId[it.id].type === 'open' && !it.revealed).length;
+        if (pending && !confirm(`${pending} open question(s) are not revealed, so they score 0 for now. Submit anyway?`)) return;
+        timerStop();
+        const before = progress().mean;
+        st.submitted = true; st.submittedAt = Date.now();
+        const sc = score();
+        for (const it of st.items) {
+            const q = byId[it.id];
+            if (isClosed(q)) setMistake(it.id, !sc.per[it.id].full || sc.per[it.id].wrong > 0);
+            else if (it.revealed && it.text.trim()) setMistake(it.id, !it.ticks.every(Boolean));
+        }
+        // History: number of the last submitted exam each question appeared in.
+        const n = store.get(K.seenCount, 0) + 1, seen = store.get(K.seen, {});
+        st.items.forEach(it => seen[it.id] = n);
+        store.set(K.seen, seen); store.set(K.seenCount, n);
+        st.avgBefore = before;
+        save();
+        render(); timerStart(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        finish();
+    });
+    $('clearBtn').addEventListener('click', () => {
+        if (!confirm('Clear every answer in this exam?')) return;
+        for (const it of st.items) {
+            if ('marks' in it) it.marks = [];
+            else { it.text = ''; if (it.ticks) { it.revealed = false; it.ticks = it.ticks.map(() => false); } }
+        }
+        st.submitted = st.solutions = st.finished = false;
+        $('reportAlert').classList.add('hidden');
+        save(); render();
+    });
+    $('revealBtn').addEventListener('click', () => {
+        if (!confirm('Show all solutions? This exam will not be graded.')) return;
+        timerStop(); st.solutions = true; save(); render(); timerStart();
+    });
+    $('homeBtn').addEventListener('click', () => { timerStop(); save(); showStart(); });
+    window.addEventListener('pagehide', () => { if (st && runFrom) { timerStop(); save(); } });
+
+    // ---------- Finish: error report -> write_up/errors, write-up -> write_up/attempts (written by serve.py) ----------
+    const say = html => { $('reportAlert').innerHTML = html; $('reportAlert').classList.remove('hidden'); };
+    async function exportAll() {
+        const files = [['errors', `errors_${st.exam.id}.txt`, errorReport()],
+                       ['attempts', `attempt_${st.exam.id}_${stamp(new Date(st.started)).file}.md`, writeup()]];
+        try {
+            for (const [sub, name, text] of files) await post('api/save', { subject: CODE, sub, name, text });
+            return `💾 Saved ${files.map(f => `<code>${esc(f[1])}</code>`).join(' and ')} in <code>subjects/${esc(CODE)}/write_up/</code>. To get your written answers graded, tell your AI: <b>did a new exam</b>.`;
+        } catch { return null; }
+    }
+    async function finish() {
+        const msg = await exportAll();
+        if (msg === null) return say('⚠️ Not saved. Run <code>python serve.py</code> in the examtwin folder, keep this page open, then click <b>Save report + write-up</b>.');
+        st.finished = true; save(); render(); say(msg);   // stay on the corrected exam; the button now says "Back to start"
+    }
+
+    // ---------- exports (read by the AI when grading) ----------
+    const optText = (q, idxs) => idxs.length ? idxs.map(i => q.options[i]).join('; ') : '(nothing marked)';
+    const given = (q, it) => isChoice(q) ? optText(q, it.marks) : (it.text.trim() || '(blank)');
+    const right = q => isChoice(q) ? optText(q, q.correct) : accepted(q);
+    const noticeLine = () => [st.exam.warning, ...(st.exam.notices || [])].filter(Boolean).join(' · ') || 'none';
+    const pointsLine = sc => {
+        const op = st.items.filter(it => byId[it.id].type === 'open').reduce((a, it) => a + sc.per[it.id].max, 0);
+        return `Points: ${fmt(sc.total)}/${fmt(sc.max)} (open questions are worth ${fmt(op)} of them) · Grade: ${fmt(sc.grade)}/${SCALE.max} (pass ${SCALE.pass})`;
+    };
+    function errorReport() {
+        const sc = score(), s = stamp(), line = '-'.repeat(56) + '\n';
+        let t = '='.repeat(56) + `\n      ERROR REPORT - ${SUBJ.name.toUpperCase()}\n` + '='.repeat(56) + '\n\n';
+        t += `Exam ID: ${st.exam.id}\nDate: ${s.date} ${s.time}\nMode: ${modeLabel(st.exam)}\n${pointsLine(sc)}\n`;
+        t += `Sections: ${Object.values(sc.secs).map(g => `${g.name} ${fmt(g.got)}/${fmt(g.max)}`).join(' · ')}\nPrecision: ${sc.wrongMarks} wrong marks\nNotices: ${noticeLine()}\n\n`;
+        t += line + 'QUESTIONS NOT FULLY CORRECT (or with a wrong mark):\n' + line + '\n';
+        let k = 0;
+        for (const it of st.items) {
+            const q = byId[it.id], p = sc.per[it.id];
+            if (isClosed(q)) {
+                if (p.full && !p.wrong) continue;
+                t += `Error #${++k}  [${q.id} · ${q.unit} · ${q.topic}]  ${fmt(p.s)}/${fmt(p.max)}${p.full ? ' (full points, but wrong marks)' : ''}\n`;
+                t += `Question: ${q.question}\nYour answer: ${given(q, it)}\nCorrect answer: ${right(q)}\n`;
+                t += `Explanation: ${q.explanation}\nRefs: ${q.refs.join(' · ')}\n` + line + '\n';
+            } else {
+                if (p.full) continue;
+                t += `Error #${++k}  [${q.id} · ${q.unit} · ${q.topic}]  ${it.revealed ? `${p.ticked}/${it.ticks.length} key points` : 'not revealed'}\n`;
+                t += `Question: ${q.question}\nYour answer: ${it.text.trim() || '(blank)'}\nCorrect answer (model): ${q.modelAnswer}\nMissed key points:\n`;
+                q.keyPoints.forEach((kp, i) => { if (!it.ticks[i]) t += `  - ${kp.text}  [${kp.ref}]\n`; });
+                t += `Refs: ${q.refs.join(' · ')}\n` + line + '\n';
+            }
+        }
+        if (!k) t += 'No mistakes. Excellent work!\n';
+        return t;
+    }
+    function writeup() {
+        const sc = score(), s = stamp(new Date(st.started));
+        let t = `# ${SUBJ.name} attempt — ${st.exam.id} — ${s.date} ${s.time}\n`;
+        t += `Subject: ${CODE} · Mode: ${modeLabel(st.exam)} · ${pointsLine(sc)} · Precision: ${sc.wrongMarks} wrong marks\n`;
+        t += `Time: ${hms(st.elapsed || 0)}${st.timer ? ` of ${hms(EXAM_MS)}` : ''}\nNotices: ${noticeLine()}\n\n## Open questions\n`;
+        for (const it of st.items.filter(it => byId[it.id].type === 'open')) {
+            const q = byId[it.id];
+            t += `### ${q.id} · ${q.unit} · ${q.topic} — worth ${fmt(sc.per[it.id].max)} pts\n**Question:** ${q.question}\n**My answer:**\n`;
+            t += (it.text.trim() ? it.text.split('\n').map(l => '> ' + l).join('\n') : '> (blank)') + '\n';
+            t += `**Key points I ticked:** ${it.revealed ? `${it.ticks.filter(Boolean).length}/${it.ticks.length}` : 'not revealed'}\n`;
+            q.keyPoints.forEach((kp, i) => t += `- [${it.ticks[i] ? 'x' : ' '}] ${kp.text} — ${kp.ref}\n`);
+            t += `**Refs:** ${q.refs.join(' · ')}\n\n`;
+        }
+        t += '## Closed questions\n';
+        for (const it of st.items.filter(it => isClosed(byId[it.id]))) {
+            const q = byId[it.id], p = sc.per[it.id];
+            t += `### ${q.id} · ${q.unit} · ${q.topic} — ${fmt(p.s)}/${fmt(p.max)}\n**Question:** ${q.question}\n`;
+            t += `**I answered:** ${given(q, it)}\n**Correct:** ${right(q)}\n**Refs:** ${q.refs.join(' · ')}\n\n`;
+        }
+        return t;
+    }
+
+    // ---------- start screen ----------
+    function refreshStart() {
+        const k = kind();
+        $('genOpts').classList.toggle('hidden', k !== 'exam');
+        $('unitOpts').classList.toggle('hidden', k === 'retry');
+        $('countOpts').classList.toggle('hidden', k !== 'practice');
+        const m = getMistakes(), nMist = BANK.filter(q => m.has(q.id)).length;
+        $('retryInfo').textContent = `Only the questions you got wrong before (${nMist} stored).`;
+        const pool = Generator.filterPool(BANK, filters());
+        const byType = t => pool.filter(q => q.type === t).length;
+        $('poolInfo').textContent = k === 'retry' ? `${nMist} questions to retry.`
+            : `Pool: ${['mcq', 'tf', 'short', 'open'].map(t => `${byType(t)} ${({ mcq: 'MCQ', tf: 'true/false', short: 'short', open: 'open' })[t]}`).join(' · ')} (bank: ${BANK.length}).`;
+        $('newBtn').textContent = k === 'exam' ? 'New exam' : k === 'practice' ? 'New practice set' : 'Start retry';
+        $('incPast').disabled = $('onlyPast').checked;
+        const seen = store.get(K.seen, {});
+        $('unseenInfo').textContent = `Unseen questions left in the current pool: ${pool.filter(q => !(q.id in seen)).length} · ${store.get(K.seenCount, 0)} exams submitted.`;
+        $('examIds').innerHTML = store.get(K.exams, []).slice().reverse().map(e => `<option value="${esc(e.id)}">${esc(kindName(e.kind))} · ${esc(e.date.slice(0, 16).replace('T', ' '))}</option>`).join('');
+        const saved = store.get(K.inProgress, null);
+        const valid = saved && saved.exam && saved.items && saved.items.every(it => byId[it.id]);
+        $('resumeBox').classList.toggle('hidden', !valid);
+        if (valid) $('resumeInfo').textContent = `${saved.exam.id} · ${modeLabel(saved.exam)} · ${saved.items.length} questions · started ${new Date(saved.started).toLocaleString()}${saved.submitted ? ' · submitted' : ''}`;
+    }
+
+    function fail(html) { $('loadError').innerHTML = html; $('loadError').classList.remove('hidden'); }
+
+    function init() {
+        const ex = SUBJ.exam;
+        $('subjName').textContent = SUBJ.name + (SUBJ.teacher ? ` (${SUBJ.teacher})` : '');
+        document.title = `examtwin · ${SUBJ.name}`;
+        $('subjLine').textContent = `Exam trainer${ex.date ? ` · exam on ${ex.date}` : ''}`;
+        $('subjExam').textContent = `${UNITS.length} units · ${ex.sections.map(s => `${s.count} ${s.name} (${fmt(s.points)} pts)`).join(' + ')} · Grade /${SCALE.max}, pass ${SCALE.pass}${ex.minutes ? ` · ${ex.minutes} min` : ''}`;
+        $('examInfo').textContent = `${ex.sections.map(s => `${s.count} ${s.name}`).join(' + ')}, generated on the spot.`;
+        $('timerText').textContent = `${ex.minutes}-minute timer`;
+        $('timerLabel').classList.toggle('hidden', !EXAM_MS);
+        $('onlyOpts').innerHTML = ex.sections.length < 2 ? '' : `<label><input type="radio" name="only" value="" checked> All sections</label>` +
+            ex.sections.map(s => `<label><input type="radio" name="only" value="${esc(s.id)}"> Only ${esc(s.name)} (${s.count})</label>`).join('');
+        $('countOpts').innerHTML = ex.sections.map(s => `<label>${esc(s.name)} <input type="number" id="n_${esc(s.id)}" min="0" value="${Math.ceil(s.count / 2)}"></label>`).join('');
+        $('unitBoxes').innerHTML = UNITS.map(u => `<label title="${esc(u.name)}"><input type="checkbox" id="unit_${esc(u.id)}" checked> ${esc(u.id)}</label>`).join('');
+        $('retakeId').placeholder = `${CODE}-XXXXX`;
+        document.querySelectorAll('#startScreen input').forEach(i => i.addEventListener('change', refreshStart));
+        $('allUnits').onclick = () => { UNITS.forEach(u => $('unit_' + u.id).checked = true); refreshStart(); };
+        $('noUnits').onclick = () => { UNITS.forEach(u => $('unit_' + u.id).checked = false); refreshStart(); };
+        $('newBtn').onclick = newExam;
+        for (const t of TABS) $('tabBtn' + t[0].toUpperCase() + t.slice(1)).onclick = () => showTab(t);
+        ['wUnit', 'wExam', 'wQuestion', 'wLow'].forEach(id => $(id).onchange = renderWritten);
+        ['cUnit', 'cExam', 'cQuestion', 'cZero'].forEach(id => $(id).onchange = renderClosed);
+        ['rType', 'rUnit', 'rExam'].forEach(id => $(id).onchange = renderReviewed);
+        ['wList', 'cList'].forEach(id => $(id).addEventListener('change', e => { if (e.target.dataset.review) markReviewed(e.target); }));
+        renderWritten(); renderClosed(); renderReviewed();   // fill the counts on the tab labels
+        $('retakeBtn').onclick = retake;
+        $('resumeBtn').onclick = () => { st = store.get(K.inProgress, null); showAttempt(); };
+        $('discardBtn').onclick = () => { store.del(K.inProgress); refreshStart(); };
+        $('resetHistoryBtn').onclick = () => { if (confirm('Forget which questions you have already seen?')) { store.del(K.seen); store.del(K.seenCount); refreshStart(); } };
+        $('resetMistakesBtn').onclick = () => { if (confirm('Forget every stored mistake?')) { store.del(K.mistakes); refreshStart(); } };
+        $('selfTestLink').onclick = e => {
+            e.preventDefault();
+            const r = Generator.selfTest(100, BANK, SUBJ);
+            $('selfTestOut').textContent = `selfTest(100): ${r.passed ? 'PASS' : 'FAIL'}\n${r.distinctQuestions}/${r.bankSize} distinct questions · ${r.fallbacks} fallbacks · ${r.topicRelaxations} topic relaxations · ${r.shortExams} exams short of questions` +
+                (r.failureCount ? `\n${r.failureCount} failures:\n` + r.failures.join('\n') : '');
+            $('selfTestOut').classList.remove('hidden');
+        };
+        $('startScreen').classList.remove('hidden');
+        refreshStart();
+    }
+
+    async function boot() {
+        if (location.protocol === 'file:') return fail('<strong>Open examtwin through its server.</strong> In a terminal in the examtwin folder run <code>python serve.py</code>, then open <a href="http://127.0.0.1:8770">http://127.0.0.1:8770</a>.');
+        SUBJECTS = await getJSON('api/subjects', null);
+        if (!SUBJECTS) return fail('<strong>The examtwin server is not answering.</strong> Run <code>python serve.py</code> in the examtwin folder and reload.');
+        if (!SUBJECTS.length) return fail('<strong>No subjects yet.</strong> Open your AI (Claude Code, Codex, Gemini CLI…) in the examtwin folder and say: <b>new subject</b>.');
+        const want = localStorage.getItem('examtwin.subject');
+        CODE = (SUBJECTS.find(s => s.code === want) || SUBJECTS[0]).code;
+        $('subjPick').innerHTML = SUBJECTS.map(s => `<option value="${esc(s.code)}" ${s.code === CODE ? 'selected' : ''}>${esc(s.code)} · ${esc(s.name)}</option>`).join('');
+        $('subjPick').onchange = () => { localStorage.setItem('examtwin.subject', $('subjPick').value); location.reload(); };
+        BASE = `subjects/${CODE}/`;
+        SUBJ = await getJSON(BASE + 'subject.json', null);
+        if (!SUBJ || !SUBJ.exam || !SUBJ.units) return fail(`<strong>subjects/${esc(CODE)}/subject.json is missing or broken.</strong> Run <code>python build.py ${esc(CODE)}</code> to see what is wrong.`);
+        BANK = await getJSON(BASE + 'questions.json', []);
+        if (!BANK.length) return fail(`<strong>No questions for ${esc(SUBJ.name)} yet.</strong> Ask your AI to <b>write questions</b>, then run <code>python build.py ${esc(CODE)}</code> and reload.`);
+        // true/false questions become two-option single-answer questions, so they share the MCQ code
+        for (const q of BANK) if (q.type === 'tf') { q.options = ['True', 'False']; q.correct = [q.answer ? 0 : 1]; }
+        byId = Object.fromEntries(BANK.map(q => [q.id, q]));
+        SCALE = SUBJ.exam.scale;
+        SEC = Object.fromEntries(SUBJ.exam.sections.map(s => [s.id, s]));
+        UNITS = SUBJ.units.map(u => ({ weight: 1, ...u }));
+        READY = SCALE.ready ?? SCALE.pass + (SCALE.max - SCALE.pass) / 4;
+        EXAM_MS = (SUBJ.exam.minutes || 0) * 60000;
+        EXAM_DAY = SUBJ.exam.date ? new Date(SUBJ.exam.date + 'T00:00') : null;
+        const p = `examtwin.${CODE}.`;
+        K = { mistakes: p + 'mistakes', inProgress: p + 'inProgress', exams: p + 'exams', seen: p + 'seen', seenCount: p + 'seenCount', results: p + 'results' };
+        const [grades, written, notes, reviewed] = await Promise.all(['grades', 'written', 'closed', 'reviewed'].map(n => getJSON(`${BASE}write_up/${n}.json`, [])));
+        TUTOR = grades.filter(g => !g.drop); DROP = new Set(grades.filter(g => g.drop).map(g => g.exam));
+        WRITTEN = written; NOTES = notes;
+        for (const d of reviewed) REVIEWED.set(d.key, d.at);
+        init();
+    }
+    boot();
+})();
+</script>
+</body>
+</html>

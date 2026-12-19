@@ -1,0 +1,15 @@
+# did a new exam
+
+Also triggered by "grade it", "new exam", or an exam ID. Do every step in one go, without questions in between.
+
+1. **Find it.** The exam ID's prefix is the subject code (`PHY-7K2QX` → `subjects/PHY/`). Without an ID: the newest `subjects/*/write_up/attempts/attempt_*.md` with no `write_up/reviews/review_<EXAMID>.md`. Read the attempt file and `write_up/errors/errors_<EXAMID>.txt`. Nothing new? Tell the student to press **Save report + write-up** on the exam page with `python serve.py` running.
+2. **Read the rules**: `subjects/<CODE>/SUBJECT.md` (teacher style, scope, unconfirmed answers) and `docs/FORMATS.md`.
+3. **Grade each open answer /10** like the teacher would, checking every claim against `material/md/` (not memory):
+   - what is right; what is **missing** (name the concept); what is **wrong and why**; a short **model answer**; any link to another unit the answer should have made;
+   - blank = 0; don't inflate; below 6 = a rewrite is needed.
+4. **Review file** `subjects/<CODE>/write_up/reviews/review_<EXAMID>.md`: a score table (each open answer /10, closed points, total points, the grade on the subject's scale, time used); one section per open question (right · missing · wrong · model answer · link, "rewrite" below 6); then **"Closed questions: what to fix"**, one line per slip in the errors file (the correct fact and why); then **"What to practise next"**.
+5. **Progress**: add an entry to `write_up/grades.json` (create `[]` if missing): `exam`, `date` (from the attempt header, `YYYY-MM-DDTHH:MM`), `kind` (`exam` for an exam simulation, else `practice`), `review` (the review path), `grades` `{ question id: score/10 }`, and `grade` (formula in `docs/FORMATS.md`, using the points in the attempt header). Skip if there are no open questions. If the student calls a run a test, add `{ "exam": "<ID>", "drop": true }` instead.
+6. **Written answers tab**: add one entry per open answer at the **start** of `write_up/written.json`: `exam`, `date`, `id`, `answer` (the student's text verbatim, `''` if blank), `score`, `missing`, `wrong`, `model` (always filled).
+7. **Closed questions tab**: add one entry per closed-question slip at the start of `write_up/closed.json`: `exam`, `date`, `id`, `m` (indices of the marked options in the bank's order, from the question's `options` in `questions.json`; `[0]`/`[1]` for true/false; the text for short answers), `f`, `p` (from the "x/y" points of that question), `why`: why each wrong mark is wrong and why each missed correct option is right, in plain words, key terms in **bold**.
+8. **Check**: every `.json` you edited still parses (e.g. `python -c "import json,sys; [json.load(open(f, encoding='utf-8')) for f in sys.argv[1:]]" <files>`).
+9. **Reply**: the grade and the trend versus earlier exams (from `grades.json` and the review files), a score table, the 2–3 main causes of lost points, the review file path, then **one rewrite task** (the lowest open answer) and stop. Tell the student to reload the page.

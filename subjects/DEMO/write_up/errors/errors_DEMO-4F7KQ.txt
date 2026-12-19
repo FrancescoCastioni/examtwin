@@ -1,0 +1,66 @@
+========================================================
+      ERROR REPORT - EXAMTWIN DEMO: HOW TO USE EXAMTWIN
+========================================================
+
+Exam ID: DEMO-4F7KQ
+Date: 2026-12-19 10:45
+Mode: Exam simulation (balanced)
+Points: 11.33/20 (open questions are worth 10 of them) · Grade: 11.33/20 (pass 10)
+Sections: Multiple choice 4.33/6 · Short answers 2/4 · Open questions 5/10
+Precision: 2 wrong marks
+Notices: none
+
+--------------------------------------------------------
+QUESTIONS NOT FULLY CORRECT (or with a wrong mark):
+--------------------------------------------------------
+
+Error #1  [U1-MC-01 · U1 · Requirements]  0.67/1
+Question: What do you need to run examtwin?
+Your answer: Python 3.10 or newer; A browser
+Correct answer: Python 3.10 or newer; An AI that can read and write files; A browser
+Explanation: Everything runs on your computer: no cloud account. Python runs the scripts, the browser runs the page, the AI builds the bank and grades.
+Refs: material/md/01_setup.md §What you need
+--------------------------------------------------------
+
+Error #2  [U2-MC-02 · U2 · Clean-up]  0.67/1
+Question: What does the AI do when it cleans a converted file?
+Your answer: Removes repeated footers and page numbers; Adds missing facts from its own knowledge; Rebuilds broken tables and lists
+Correct answer: Removes repeated footers and page numbers; Rebuilds broken tables and lists; Makes formulas readable
+Explanation: The clean-up changes the form, never the content: it never adds facts.
+Refs: material/md/02_question_bank.md §The clean-up
+--------------------------------------------------------
+
+Error #3  [U2-TF-01 · U2 · Exhausted unit]  0/1
+Question: A unit is done as soon as it has more questions than its minimum.
+Your answer: True
+Correct answer: False
+Explanation: It must also be exhausted: every concept in its list needs at least one question.
+Refs: material/md/02_question_bank.md §When a unit is done
+--------------------------------------------------------
+
+Error #4  [U3-SA-01 · U3 · Rewrite]  0/2
+Question: Below which score out of 10 does the AI ask for a rewrite of an open answer?
+Your answer: 5
+Correct answer: 6
+Explanation: Below 6/10 = rewrite.
+Refs: material/md/03_exams_and_review.md §"did a new exam"
+--------------------------------------------------------
+
+Error #5  [U2-OP-01 · U2 · Concept lists]  3/5 key points
+Question: What is a concept list, and why does examtwin write one before writing questions?
+Your answer: A concept list is a file per unit with all the ideas of the unit. The AI writes it first so it knows what to ask about, and it is also good for revising.
+Correct answer (model): see the question bank
+Missed key points:
+  - Each concept has an id (e.g. U2-C07)  [02_question_bank.md §Concept lists]
+  - Defines when a unit is exhausted  [02_question_bank.md §When a unit is done]
+--------------------------------------------------------
+
+Error #6  [U3-OP-01 · U3 · After an exam]  2/5 key points
+Question: Describe, in order, what happens from pressing Submit & Evaluate to seeing your graded open answers.
+Your answer: You submit, the page shows your score. Then you ask the AI to grade and it writes the review.
+Correct answer (model): see the question bank
+Missed key points:
+  - Attempt + error report saved in write_up/ (server running)  [03_exams_and_review.md §Saved files]
+  - Say "did a new exam" to the AI  [03_exams_and_review.md §"did a new exam"]
+  - grades.json, written.json, closed.json updated; reload the page  [03_exams_and_review.md §"did a new exam"]
+--------------------------------------------------------

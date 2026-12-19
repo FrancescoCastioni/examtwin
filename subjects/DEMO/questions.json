@@ -1,0 +1,876 @@
+[
+{
+"id": "U1-MC-01",
+"unit": "U1",
+"topic": "Requirements",
+"type": "mcq",
+"source": "material",
+"question": "What do you need to run examtwin?",
+"options": [
+"Python 3.10 or newer",
+"A paid cloud account",
+"An AI that can read and write files",
+"A browser"
+],
+"correct": [
+0,
+2,
+3
+],
+"explanation": "Everything runs on your computer: no cloud account. Python runs the scripts, the browser runs the page, the AI builds the bank and grades.",
+"concepts": [
+"U1-C02"
+],
+"refs": [
+"material/md/01_setup.md §What you need"
+]
+},
+{
+"id": "U1-MC-02",
+"unit": "U1",
+"topic": "Server",
+"type": "mcq",
+"single": true,
+"source": "material",
+"question": "The page says \"Not saved\" after you submit. What is the most likely cause?",
+"options": [
+"serve.py is not running",
+"The question bank is too small",
+"The exam ID is wrong",
+"MarkItDown is not installed"
+],
+"correct": [
+0
+],
+"explanation": "Only the server can write files into the folder; MarkItDown is only needed to convert material.",
+"concepts": [
+"U1-C03"
+],
+"refs": [
+"material/md/01_setup.md §The server"
+]
+},
+{
+"id": "U1-MC-03",
+"unit": "U1",
+"topic": "Subject code",
+"type": "mcq",
+"source": "material",
+"question": "Which statements about a subject's code are true?",
+"options": [
+"It is the prefix of every exam ID",
+"It is 2 to 8 capital letters or digits",
+"It must be the teacher's initials",
+"It is the name of the subject's folder"
+],
+"correct": [
+0,
+1,
+3
+],
+"explanation": "PHY-7K2QX belongs to subjects/PHY/: that is how the AI finds the right subject. Any short code works.",
+"concepts": [
+"U1-C04"
+],
+"refs": [
+"material/md/01_setup.md §One folder per subject"
+]
+},
+{
+"id": "U1-MC-04",
+"unit": "U1",
+"topic": "Scoring",
+"type": "mcq",
+"source": "material",
+"question": "A section has 10 questions worth 5 points in total, with a penalty of 0.25. Which statements are true?",
+"options": [
+"Each question is worth 0.5 points",
+"A wrong mark costs 0.125 points",
+"The section score can be negative",
+"A wrong mark costs 0.25 points"
+],
+"correct": [
+0,
+1
+],
+"explanation": "Each question = 5 ÷ 10 = 0.5; the penalty is a share of the question's points: 0.25 × 0.5 = 0.125. A section never goes below 0.",
+"concepts": [
+"U1-C06"
+],
+"refs": [
+"material/md/01_setup.md §Sections and scoring"
+]
+},
+{
+"id": "U1-MC-05",
+"unit": "U1",
+"topic": "Prompts",
+"type": "mcq",
+"source": "material",
+"question": "Which statements about the trigger phrases are true?",
+"options": [
+"Each phrase runs a fixed prompt file in prompts/",
+"You can edit a prompt in Settings",
+"They only work in Claude Code",
+"Reset to default brings back the original prompt"
+],
+"correct": [
+0,
+1,
+3
+],
+"explanation": "The phrases are plain text in AGENTS.md, so Claude Code, Codex, Gemini CLI or a chat all follow them.",
+"concepts": [
+"U1-C09"
+],
+"refs": [
+"material/md/01_setup.md §Trigger phrases and prompts"
+]
+},
+{
+"id": "U1-TF-01",
+"unit": "U1",
+"topic": "Privacy",
+"type": "tf",
+"source": "material",
+"question": "The material/ folder is put in git so classmates can download your slides.",
+"answer": false,
+"explanation": "material/ (the teacher's slides) and write_up/ (your results) are never put in git.",
+"concepts": [
+"U1-C10"
+],
+"refs": [
+"material/md/01_setup.md §What stays private"
+]
+},
+{
+"id": "U1-TF-02",
+"unit": "U1",
+"topic": "Teacher style",
+"type": "tf",
+"source": "material",
+"question": "SUBJECT.md tells the AI how your teacher grades, so its corrections match the real exam.",
+"answer": true,
+"explanation": "Every prompt reads SUBJECT.md: style, scope and unconfirmed answers.",
+"concepts": [
+"U1-C08"
+],
+"refs": [
+"material/md/01_setup.md §SUBJECT.md"
+]
+},
+{
+"id": "U1-SA-01",
+"unit": "U1",
+"topic": "Server",
+"type": "short",
+"source": "material",
+"question": "On which port does the examtwin server run?",
+"numeric": {
+"value": 8770,
+"tol": 0
+},
+"explanation": "http://127.0.0.1:8770.",
+"concepts": [
+"U1-C03"
+],
+"refs": [
+"material/md/01_setup.md §The server"
+]
+},
+{
+"id": "U1-SA-02",
+"unit": "U1",
+"topic": "Grade",
+"type": "short",
+"source": "material",
+"question": "An exam scores 12 points out of 16 possible, on a /20 scale. What is the grade?",
+"numeric": {
+"value": 15,
+"tol": 0.01
+},
+"explanation": "12 ÷ 16 × 20 = 15.",
+"concepts": [
+"U1-C07"
+],
+"refs": [
+"material/md/01_setup.md §The grade"
+]
+},
+{
+"id": "U1-OP-01",
+"unit": "U1",
+"topic": "subject.json",
+"type": "open",
+"source": "material",
+"question": "What does subject.json contain, and why does every part of the app depend on it?",
+"modelAnswer": "subject.json holds the subject's settings: name and teacher, the exam date and duration, the grade scale (max, pass, ready), the exam sections (types, count, points, scoring, penalty) and the units with their weights. The generator uses the sections and weights to build exams that copy the real one, the page uses the scale to compute grades and readiness, and the AI reads it to know which question types to write.",
+"keyPoints": [
+{
+"text": "Exam date and duration (minutes / timer)",
+"ref": "01_setup.md §subject.json"
+},
+{
+"text": "Grade scale: max, pass and ready",
+"ref": "01_setup.md §subject.json"
+},
+{
+"text": "Sections: types, count, points, scoring, penalty",
+"ref": "01_setup.md §Sections and scoring"
+},
+{
+"text": "Units with weights",
+"ref": "01_setup.md §subject.json"
+},
+{
+"text": "Why: the generator, the grading and the AI all read it",
+"ref": "01_setup.md §subject.json"
+}
+],
+"concepts": [
+"U1-C05",
+"U1-C06"
+],
+"refs": [
+"material/md/01_setup.md §subject.json"
+]
+},
+{
+"id": "U1-OP-02",
+"unit": "U1",
+"topic": "What examtwin is",
+"type": "open",
+"source": "material",
+"question": "Explain what examtwin is and how the work is split between the AI and the page.",
+"modelAnswer": "examtwin is an offline exam trainer built from your own course material. The AI reads the material and writes the question bank, then grades your open answers after each exam. The page runs mock exams that copy the real exam's sections, points and timer, grades closed questions instantly and tracks progress. Everything stays on your computer.",
+"keyPoints": [
+{
+"text": "Built from your own course material",
+"ref": "01_setup.md §What examtwin is"
+},
+{
+"text": "The AI writes the questions and grades open answers",
+"ref": "01_setup.md §What examtwin is"
+},
+{
+"text": "The page runs mock exams that copy the real exam",
+"ref": "01_setup.md §What examtwin is"
+},
+{
+"text": "Offline: runs on your computer",
+"ref": "01_setup.md §What examtwin is"
+}
+],
+"concepts": [
+"U1-C01"
+],
+"refs": [
+"material/md/01_setup.md §What examtwin is"
+]
+},
+{
+"id": "U2-MC-01",
+"unit": "U2",
+"topic": "Convert",
+"type": "mcq",
+"source": "material",
+"question": "Why is the material converted to Markdown?",
+"options": [
+"Any AI reads plain text quickly",
+"Questions can point to the exact section they come from",
+"Markdown makes the slides prettier in the browser",
+"The page shows the slides during the exam"
+],
+"correct": [
+0,
+1
+],
+"explanation": "Markdown is plain text: cheap for the AI to read and easy to reference. The page never shows the slides.",
+"concepts": [
+"U2-C01"
+],
+"refs": [
+"material/md/02_question_bank.md §From files to Markdown"
+]
+},
+{
+"id": "U2-MC-02",
+"unit": "U2",
+"topic": "Clean-up",
+"type": "mcq",
+"source": "material",
+"question": "What does the AI do when it cleans a converted file?",
+"options": [
+"Removes repeated footers and page numbers",
+"Adds missing facts from its own knowledge",
+"Rebuilds broken tables and lists",
+"Makes formulas readable"
+],
+"correct": [
+0,
+2,
+3
+],
+"explanation": "The clean-up changes the form, never the content: it never adds facts.",
+"concepts": [
+"U2-C02"
+],
+"refs": [
+"material/md/02_question_bank.md §The clean-up"
+]
+},
+{
+"id": "U2-MC-03",
+"unit": "U2",
+"topic": "Weights",
+"type": "mcq",
+"source": "material",
+"question": "Which statements about unit weights are true?",
+"options": [
+"A weight is the unit's share of a balanced exam",
+"With past exams, weights follow how often each unit was asked",
+"Weight 0 means the unit is never drawn",
+"The weight is the number of slides in the unit"
+],
+"correct": [
+0,
+1,
+2
+],
+"explanation": "Weights copy the real exam's spread, not the length of the material.",
+"concepts": [
+"U2-C05"
+],
+"refs": [
+"material/md/02_question_bank.md §Weights"
+]
+},
+{
+"id": "U2-MC-04",
+"unit": "U2",
+"topic": "build.py",
+"type": "mcq",
+"source": "material",
+"question": "What does build.py report for each unit?",
+"options": [
+"Questions per section against a minimum",
+"Concepts still without a question",
+"Your average grade",
+"How long each question takes to answer"
+],
+"correct": [
+0,
+1
+],
+"explanation": "build.py checks the bank; grades live in the Progress tab.",
+"concepts": [
+"U2-C09"
+],
+"refs": [
+"material/md/02_question_bank.md §build.py"
+]
+},
+{
+"id": "U2-MC-05",
+"unit": "U2",
+"topic": "Question types",
+"type": "mcq",
+"single": true,
+"source": "material",
+"question": "Which question type is graded by the AI instead of the page?",
+"options": [
+"open",
+"mcq",
+"tf",
+"short"
+],
+"correct": [
+0
+],
+"explanation": "Open answers need judgement: the page only lets you self-tick key points.",
+"concepts": [
+"U2-C07"
+],
+"refs": [
+"material/md/02_question_bank.md §Question types"
+]
+},
+{
+"id": "U2-TF-01",
+"unit": "U2",
+"topic": "Exhausted unit",
+"type": "tf",
+"source": "material",
+"question": "A unit is done as soon as it has more questions than its minimum.",
+"answer": false,
+"explanation": "It must also be exhausted: every concept in its list needs at least one question.",
+"concepts": [
+"U2-C10"
+],
+"refs": [
+"material/md/02_question_bank.md §When a unit is done"
+]
+},
+{
+"id": "U2-TF-02",
+"unit": "U2",
+"topic": "Sources",
+"type": "tf",
+"source": "material",
+"question": "A question marked source \"extra\" is never used to take points off.",
+"answer": true,
+"explanation": "Extra facts go beyond the material, so the exam cannot require them.",
+"concepts": [
+"U2-C08"
+],
+"refs": [
+"material/md/02_question_bank.md §Sources"
+]
+},
+{
+"id": "U2-SA-01",
+"unit": "U2",
+"topic": "build.py",
+"type": "short",
+"source": "material",
+"question": "build.py's minimum asks for enough questions for how many different exams?",
+"numeric": {
+"value": 8,
+"tol": 0
+},
+"explanation": "8 exams, and never fewer than 5 questions per unit.",
+"concepts": [
+"U2-C09"
+],
+"refs": [
+"material/md/02_question_bank.md §build.py"
+]
+},
+{
+"id": "U2-SA-02",
+"unit": "U2",
+"topic": "Convert",
+"type": "short",
+"source": "material",
+"question": "Which tool does convert.py use to turn PDF and PowerPoint files into Markdown?",
+"answers": [
+"MarkItDown",
+"markitdown"
+],
+"explanation": "pip install \"markitdown[all]\".",
+"concepts": [
+"U2-C01"
+],
+"refs": [
+"material/md/02_question_bank.md §From files to Markdown"
+]
+},
+{
+"id": "U2-OP-01",
+"unit": "U2",
+"topic": "Concept lists",
+"type": "open",
+"source": "material",
+"question": "What is a concept list, and why does examtwin write one before writing questions?",
+"modelAnswer": "A concept list (concepts/<UNIT>.md) has one line per testable idea of a unit, with an id like U2-C07. Every question names the concepts it tests, so build.py can report which concepts still have no question. That is how we know a unit is exhausted, independently of which AI wrote it. The list is also a revision sheet.",
+"keyPoints": [
+{
+"text": "One line per testable idea, in concepts/<UNIT>.md",
+"ref": "02_question_bank.md §Concept lists"
+},
+{
+"text": "Each concept has an id (e.g. U2-C07)",
+"ref": "02_question_bank.md §Concept lists"
+},
+{
+"text": "Questions name their concepts, so build.py reports uncovered ones",
+"ref": "02_question_bank.md §build.py"
+},
+{
+"text": "Defines when a unit is exhausted",
+"ref": "02_question_bank.md §When a unit is done"
+},
+{
+"text": "Doubles as a revision sheet",
+"ref": "02_question_bank.md §Concept lists"
+}
+],
+"concepts": [
+"U2-C06",
+"U2-C10"
+],
+"refs": [
+"material/md/02_question_bank.md §Concept lists"
+]
+},
+{
+"id": "U2-OP-02",
+"unit": "U2",
+"topic": "Good wrong options",
+"type": "open",
+"source": "material",
+"question": "How should the wrong options of a multiple-choice question be written, and why?",
+"modelAnswer": "Wrong options should come from real confusions between concepts: a term from a neighbouring idea, a reversed rule, a plausible but false claim. They should never be jokes, because the real exam tests whether you can tell close concepts apart, and obvious wrong options teach nothing.",
+"keyPoints": [
+{
+"text": "From real confusions between concepts",
+"ref": "02_question_bank.md §Good wrong options"
+},
+{
+"text": "Examples: a neighbouring term, a reversed rule",
+"ref": "02_question_bank.md §Good wrong options"
+},
+{
+"text": "Never jokes",
+"ref": "02_question_bank.md §Good wrong options"
+},
+{
+"text": "Because the real exam tests telling close concepts apart",
+"ref": "02_question_bank.md §Good wrong options"
+}
+],
+"concepts": [
+"U2-C11"
+],
+"refs": [
+"material/md/02_question_bank.md §Good wrong options"
+]
+},
+{
+"id": "U2-MC-06",
+"unit": "U2",
+"topic": "Scans",
+"type": "mcq",
+"source": "material",
+"question": "convert.py flags a scanned PDF as having almost no text. What are the options?",
+"options": [
+"The AI reads the image directly",
+"Use an OCR tool",
+"Delete the file: scans cannot be used",
+"Rename it to .md"
+],
+"correct": [
+0,
+1
+],
+"explanation": "A scan is a picture of text: it needs eyes (the AI) or OCR.",
+"concepts": [
+"U2-C03"
+],
+"refs": [
+"material/md/02_question_bank.md §Scans and photos"
+]
+},
+{
+"id": "U2-TF-03",
+"unit": "U2",
+"topic": "Units",
+"type": "tf",
+"source": "material",
+"question": "Units must always be called U1, U2, U3…",
+"answer": false,
+"explanation": "Any letters and digits that follow the teacher's structure: L3, CH4, W2.",
+"concepts": [
+"U2-C04"
+],
+"refs": [
+"material/md/02_question_bank.md §Units"
+]
+},
+{
+"id": "U3-MC-01",
+"unit": "U3",
+"topic": "Modes",
+"type": "mcq",
+"source": "material",
+"question": "Which are modes on the New exam tab?",
+"options": [
+"Exam simulation",
+"Practice by unit",
+"Retry mistakes",
+"Flashcards"
+],
+"correct": [
+0,
+1,
+2
+],
+"explanation": "Three modes; there are no flashcards.",
+"concepts": [
+"U3-C01"
+],
+"refs": [
+"material/md/03_exams_and_review.md §Three modes"
+]
+},
+{
+"id": "U3-MC-02",
+"unit": "U3",
+"topic": "Balanced vs random",
+"type": "mcq",
+"single": true,
+"source": "material",
+"question": "Which generation mode shares each section's questions across units by their weights?",
+"options": [
+"Balanced",
+"Random",
+"Retry",
+"Practice"
+],
+"correct": [
+0
+],
+"explanation": "Balanced copies the real exam's spread; random draws from the whole pool.",
+"concepts": [
+"U3-C02"
+],
+"refs": [
+"material/md/03_exams_and_review.md §Balanced or random"
+]
+},
+{
+"id": "U3-MC-03",
+"unit": "U3",
+"topic": "Drawing an exam",
+"type": "mcq",
+"source": "material",
+"question": "Which rules does the generator follow when it draws an exam?",
+"options": [
+"No question appears twice",
+"Two questions on the same topic are avoided",
+"Unseen questions come first",
+"The hardest questions come first"
+],
+"correct": [
+0,
+1,
+2
+],
+"explanation": "The order of questions is shuffled; difficulty is not used.",
+"concepts": [
+"U3-C03"
+],
+"refs": [
+"material/md/03_exams_and_review.md §How an exam is drawn"
+]
+},
+{
+"id": "U3-MC-04",
+"unit": "U3",
+"topic": "did a new exam",
+"type": "mcq",
+"source": "material",
+"question": "When you say \"did a new exam\", what does the AI update?",
+"options": [
+"grades.json (Progress)",
+"written.json (Written answers)",
+"closed.json (Closed questions)",
+"reviewed.json (Reviewed)"
+],
+"correct": [
+0,
+1,
+2
+],
+"explanation": "reviewed.json is written by the page when you tick Reviewed, never by the AI.",
+"concepts": [
+"U3-C06"
+],
+"refs": [
+"material/md/03_exams_and_review.md §\"did a new exam\""
+]
+},
+{
+"id": "U3-MC-05",
+"unit": "U3",
+"topic": "Progress",
+"type": "mcq",
+"single": true,
+"source": "material",
+"question": "You have done 2 exams with an average above the pass mark. What does Progress show?",
+"options": [
+"Not enough data",
+"Ready",
+"Borderline",
+"Not ready"
+],
+"correct": [
+0
+],
+"explanation": "Fewer than 3 exams: not enough data for an estimate.",
+"concepts": [
+"U3-C07"
+],
+"refs": [
+"material/md/03_exams_and_review.md §Progress"
+]
+},
+{
+"id": "U3-TF-01",
+"unit": "U3",
+"topic": "Reviewed",
+"type": "tf",
+"source": "material",
+"question": "You can untick Reviewed on the page to move an answer back.",
+"answer": false,
+"explanation": "The tick is one-way on the page; delete its line in write_up/reviewed.json to undo it.",
+"concepts": [
+"U3-C09"
+],
+"refs": [
+"material/md/03_exams_and_review.md §Reviewed"
+]
+},
+{
+"id": "U3-TF-02",
+"unit": "U3",
+"topic": "Grading on the page",
+"type": "tf",
+"source": "material",
+"question": "Ticking key points after Reveal gives only a first estimate of an open answer's score.",
+"answer": true,
+"explanation": "The AI's /10 grade replaces your self-ticks in Progress.",
+"concepts": [
+"U3-C04"
+],
+"refs": [
+"material/md/03_exams_and_review.md §Grading on the page"
+]
+},
+{
+"id": "U3-SA-01",
+"unit": "U3",
+"topic": "Rewrite",
+"type": "short",
+"source": "material",
+"question": "Below which score out of 10 does the AI ask for a rewrite of an open answer?",
+"numeric": {
+"value": 6,
+"tol": 0
+},
+"explanation": "Below 6/10 = rewrite.",
+"concepts": [
+"U3-C10"
+],
+"refs": [
+"material/md/03_exams_and_review.md §\"did a new exam\""
+]
+},
+{
+"id": "U3-SA-02",
+"unit": "U3",
+"topic": "Progress",
+"type": "short",
+"source": "material",
+"question": "How many of a unit's last answered questions does its Progress % use?",
+"numeric": {
+"value": 20,
+"tol": 0
+},
+"explanation": "The last 20, and at least 5 are needed.",
+"concepts": [
+"U3-C07"
+],
+"refs": [
+"material/md/03_exams_and_review.md §Progress"
+]
+},
+{
+"id": "U3-OP-01",
+"unit": "U3",
+"topic": "After an exam",
+"type": "open",
+"source": "material",
+"question": "Describe, in order, what happens from pressing Submit & Evaluate to seeing your graded open answers.",
+"modelAnswer": "1. Submit & Evaluate grades the closed questions instantly and shows the corrections. 2. The page saves the attempt write-up and the error report in write_up/ (the server must be running). 3. You tell your AI \"did a new exam\". 4. It grades each open answer /10 in the teacher's style and writes a review file. 5. It updates grades.json, written.json and closed.json. 6. You reload the page and read the Written answers and Closed questions tabs.",
+"keyPoints": [
+{
+"text": "Closed questions graded instantly on Submit",
+"ref": "03_exams_and_review.md §Grading on the page"
+},
+{
+"text": "Attempt + error report saved in write_up/ (server running)",
+"ref": "03_exams_and_review.md §Saved files"
+},
+{
+"text": "Say \"did a new exam\" to the AI",
+"ref": "03_exams_and_review.md §\"did a new exam\""
+},
+{
+"text": "AI grades open answers /10 and writes a review file",
+"ref": "03_exams_and_review.md §\"did a new exam\""
+},
+{
+"text": "grades.json, written.json, closed.json updated; reload the page",
+"ref": "03_exams_and_review.md §\"did a new exam\""
+}
+],
+"concepts": [
+"U3-C04",
+"U3-C05",
+"U3-C06"
+],
+"refs": [
+"material/md/03_exams_and_review.md"
+]
+},
+{
+"id": "U3-OP-02",
+"unit": "U3",
+"topic": "Review tabs",
+"type": "open",
+"source": "material",
+"question": "How do the Written answers, Closed questions and Reviewed tabs help you learn from an exam?",
+"modelAnswer": "Written answers shows each graded open answer next to what was missing, what was wrong and a model answer, so you see exactly how to reach full marks. Closed questions shows every slip with all options colour-coded and an explanation of why each wrong mark is wrong and each missed option is right. Once you understand an answer you tick Reviewed: it moves to the Reviewed tab and the counter of answers still to review drops, so you always know what is left.",
+"keyPoints": [
+{
+"text": "Written answers: your answer + missing + wrong + model answer",
+"ref": "03_exams_and_review.md §Written answers and Closed questions"
+},
+{
+"text": "Closed questions: colour-coded options + explanation",
+"ref": "03_exams_and_review.md §Written answers and Closed questions"
+},
+{
+"text": "Reviewed tick moves the answer to the Reviewed tab",
+"ref": "03_exams_and_review.md §Reviewed"
+},
+{
+"text": "The counter shows what is still to review",
+"ref": "03_exams_and_review.md §Reviewed"
+}
+],
+"concepts": [
+"U3-C08",
+"U3-C09"
+],
+"refs": [
+"material/md/03_exams_and_review.md"
+]
+},
+{
+"id": "U3-MC-06",
+"unit": "U3",
+"topic": "Saved files",
+"type": "mcq",
+"source": "material",
+"question": "Which files does Submit & Evaluate save in write_up/?",
+"options": [
+"The attempt write-up",
+"The error report",
+"The review file",
+"grades.json"
+],
+"correct": [
+0,
+1
+],
+"explanation": "The review file and grades.json are written by the AI after \"did a new exam\".",
+"concepts": [
+"U3-C05"
+],
+"refs": [
+"material/md/03_exams_and_review.md §Saved files"
+]
+}
+]
