@@ -6,6 +6,8 @@ Drop your slides, notes and past exams into a folder. Your AI assistant (Claude 
 
 No account, no cloud, no server on the internet, no code editor: a browser, Python, and the AI you already use.
 
+![A graded mock exam: score on the real grading scale, points per section, and the pass mark](docs/screenshots/result.png)
+
 ## Features
 
 - **Any exam format**: multiple choice (one or several answers, 2–8 options), true/false, short answers and numbers, open questions; any number of sections, any points, any grading scale (/20, /30, /100…), optional penalty for wrong answers.
@@ -15,6 +17,26 @@ No account, no cloud, no server on the internet, no code editor: a browser, Pyth
 - **Written answers** and **Closed questions** tabs: every mistake with your AI's corrections; tick **Reviewed** when you understood it.
 - **Settings** tab: change the exam format, unit weights, the teacher's style and the AI prompts; saved to files the AI reads.
 - **Several subjects** in one install, with a subject picker.
+
+## Screenshots
+
+**Setup**: a few questions, one per screen, the first time you start. Pick your country and the usual grading scale is filled in.
+
+![Setup wizard: the grading-scale step](docs/screenshots/wizard.png)
+
+**New exam**: a full simulation of your exam, practice by unit, or a retry of your mistakes.
+
+![New exam screen with the exam modes and filters](docs/screenshots/start.png)
+
+**Progress**: your average on the real grading scale, how close you are to ready, and your score per unit.
+
+![Progress tab: preparedness and score per unit](docs/screenshots/progress.png)
+
+**Written answers**: every open answer your AI graded, with what was missing and a model answer.
+
+![Written answers tab: an answer graded 6/10 with what was missing and the model answer](docs/screenshots/written.png)
+
+The screenshots use the demo subject that comes with examtwin.
 
 ## Get it
 
