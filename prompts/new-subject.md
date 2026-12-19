@@ -1,6 +1,6 @@
 # new subject
 
-Goal: create `subjects/<CODE>/` with `subject.json` and `SUBJECT.md`, built from a short interview with the student.
+Goal: create `subjects/<CODE>/` with `subject.json` and `SUBJECT.md`, built from a short interview with the student. (The page's setup wizard does the same on screen; then the student says **set up <CODE>** instead.)
 
 1. **Interview, one question at a time** (wait for each answer; offer a sensible default in brackets):
    1. Subject name and teacher.
@@ -24,6 +24,6 @@ Goal: create `subjects/<CODE>/` with `subject.json` and `SUBJECT.md`, built from
    ## Unconfirmed answers
    - (none yet)
    ```
-4. Create the empty folders `material/originals/`, `material/md/`, `concepts/`, `question-bank/`, `write_up/attempts/`, `write_up/errors/`, `write_up/reviews/`.
+4. Create the empty folders `material/originals/course/`, `material/originals/past-exams/`, `material/md/`, `concepts/`, `question-bank/`, `write_up/attempts/`, `write_up/errors/`, `write_up/reviews/`.
 5. Run `python build.py <CODE>`: the only problems allowed now are "no questions" / "no concept list".
-6. **Reply**: a summary of the exam format you recorded (so the student can correct it), then: "Put all your course files (slides, notes, past exams) in `subjects/<CODE>/material/originals/`, then say **convert**." Mention that everything can be changed later in the Settings tab.
+6. **Reply**: a summary of the exam format you recorded (so the student can correct it), then: "Put all your course files (slides, notes, past exams) in `subjects/<CODE>/material/originals/`, then say **convert**." (Past exams go in `past-exams/`, everything else in `course/`.) Mention that everything can be changed later in the Settings tab.

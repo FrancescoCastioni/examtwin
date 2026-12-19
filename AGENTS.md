@@ -8,6 +8,7 @@ When the student says one of these (or clearly means it), open the prompt file a
 
 | The student says | Follow |
 |---|---|
+| "set up <CODE>" (after the page's setup wizard) | `prompts/set-up.md` |
 | "new subject" | `prompts/new-subject.md` |
 | "convert" | `prompts/convert.md` |
 | "units and concepts" | `prompts/units-and-concepts.md` |
@@ -27,7 +28,8 @@ Always read the prompt file itself: the student may have edited it in the Settin
 - **Never edit** `questions.json` (build.py writes it), `write_up/reviewed.json`, `write_up/attempts/`, `write_up/errors/` (the page writes them), or the app files (`index.html`, `generator.js`, `serve.py`, `build.py`, `convert.py`) unless the student explicitly asks.
 - **Grading**: a score /10 per open answer, with what was right, what was missing (name the concept), what was wrong and why, a model answer. Below 6, ask for a rewrite. Don't inflate.
 - **Teaching**: explain in plain language first, exam vocabulary second; ask one question at a time and wait for the answer before revealing it.
-- The page runs at http://127.0.0.1:8770 while `python serve.py` runs; the student reloads it to see your changes.
+- The page runs at http://127.0.0.1:8770 while the server runs (double-click `start-examtwin`, or `python serve.py`); the student reloads it to see your changes.
+- **The student may have no code editor.** Never ask them to open or edit a file. Point them to the page instead (Progress → Graded exams for your reviews, Progress → Revision sheets for concept lists, Settings for subject.json, SUBJECT.md and prompts, Settings → Open the material folder for their files), or make the change yourself.
 
 ## Folder map
 
@@ -35,9 +37,10 @@ Always read the prompt file itself: the student may have edited it in the Settin
 |---|---|
 | `index.html`, `generator.js` | the app (tabs: New exam, Progress, Written answers, Closed questions, Reviewed, Settings) |
 | `serve.py` | local server: serves the app, saves attempts, reviewed ticks and settings |
+| `start-examtwin.bat` / `.command` | double-click launchers: start `serve.py --open` (Windows / Mac) |
 | `build.py` | checks a subject and builds `questions.json`; reports coverage and the minimum bank size |
 | `convert.py` | material → Markdown with MarkItDown |
 | `prompts/` | one file per trigger phrase; `prompts/defaults/` = the originals |
 | `docs/FORMATS.md` | every file format, with examples |
 | `GUIDE.md` | the full process, for the student |
-| `subjects/<CODE>/` | one subject: `subject.json`, `SUBJECT.md`, `material/`, `concepts/`, `question-bank/`, `write_up/` |
+| `subjects/<CODE>/` | one subject: `subject.json`, `SUBJECT.md`, `onboarding.json` (the wizard's answers), `material/`, `concepts/`, `question-bank/`, `write_up/` |

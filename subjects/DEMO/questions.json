@@ -711,9 +711,9 @@
 "topic": "Reviewed",
 "type": "tf",
 "source": "material",
-"question": "You can untick Reviewed on the page to move an answer back.",
-"answer": false,
-"explanation": "The tick is one-way on the page; delete its line in write_up/reviewed.json to undo it.",
+"question": "You can move a reviewed answer back to its list from the page.",
+"answer": true,
+"explanation": "The Reviewed tab has an Undo button on every answer: it goes back to Written answers or Closed questions.",
 "concepts": [
 "U3-C09"
 ],

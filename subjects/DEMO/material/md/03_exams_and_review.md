@@ -37,4 +37,4 @@ Readiness: **not enough data** (fewer than 3 exams), **not ready** (average belo
 
 <!-- slide 9 -->
 ## Reviewed
-Tick **Reviewed** once you understand an answer: it moves to the Reviewed tab and the "still to review" count drops. The tick is **one-way** on the page; to undo it, delete its line in `write_up/reviewed.json`.
+Tick **Reviewed** once you understand an answer: it moves to the Reviewed tab and the "still to review" count drops. Changed your mind? The Reviewed tab has an **Undo** button on every answer that moves it back to its list.

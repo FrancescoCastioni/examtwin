@@ -5,7 +5,7 @@
 
 For each subject: checks subject.json and every question in question-bank/*.json (lists all problems, not just the first),
 writes questions.json, then reports per unit the concept coverage (concepts/<unit>.md) and the minimum bank size
-(enough questions for MIN_EXAMS different exams). Exit code 1 if anything is invalid.
+(enough questions for MIN_EXAMS different exams, capped at about PER_CONCEPT per concept for a small course). Exit code 1 if anything is invalid.
 """
 import json, math, re, sys
 from pathlib import Path
@@ -15,6 +15,7 @@ TYPES = {'mcq', 'tf', 'short', 'open'}
 SOURCES = {'material', 'past-exam', 'extra'}
 MIN_EXAMS = 8          # the bank should hold enough questions for this many different exams
 MIN_PER_UNIT = 5       # and never fewer than this per unit
+PER_CONCEPT = 2        # but a small course is never asked for more than ~2 questions per concept (split across sections)
 CONCEPT_LINE = re.compile(r'^\s*[-*]\s*\**([A-Za-z0-9]+-C\d+)\b')
 ID_OK = re.compile(r'^[\w.-]+$')
 
@@ -26,10 +27,19 @@ def check_subject(s, code, err):
         err('subject.json: missing name')
     ex = s.get('exam') or {}
     sc = ex.get('scale') or {}
-    if not isinstance(sc.get('max'), (int, float)) or sc['max'] <= 0:
-        err('subject.json: exam.scale.max must be a number > 0')
-    elif not isinstance(sc.get('pass'), (int, float)) or not 0 <= sc['pass'] <= sc['max']:
-        err('subject.json: exam.scale.pass must be between 0 and max')
+    num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+    if 'bands' in sc:  # grade bands: pass and ready are percentages
+        b = sc['bands']
+        if not isinstance(b, list) or len(b) < 2 or not all(isinstance(x, dict) and x.get('label') and num(x.get('min')) and 0 <= x['min'] <= 100 for x in b):
+            err('subject.json: exam.scale.bands must list at least 2 { "label", "min" (0-100 %) }')
+        elif not any(x['min'] == 0 for x in b):
+            err('subject.json: exam.scale.bands needs one band from 0 % (the lowest grade)')
+        if not num(sc.get('pass')) or not 0 <= sc['pass'] <= 100:
+            err('subject.json: exam.scale.pass must be a percentage (0-100) with bands')
+    elif not num(sc.get('max')) or sc['max'] <= sc.get('min', 0):
+        err('subject.json: exam.scale.max must be a number above min (min defaults to 0)')
+    elif not num(sc.get('pass')) or not sc.get('min', 0) <= sc['pass'] <= sc['max']:
+        err('subject.json: exam.scale.pass must be between min and max')
     if not isinstance(ex.get('minutes', 0), int) or ex.get('minutes', 0) < 0:
         err('subject.json: exam.minutes must be a whole number (0 = no timer)')
     if ex.get('date') and not re.match(r'^\d{4}-\d\d-\d\d$', ex['date']):
@@ -167,6 +177,7 @@ def build(sdir):
     # coverage and minimum size per unit
     sections = subject['exam']['sections']
     wsum = sum(u.get('weight', 1) for u in subject['units']) or 1
+    total_count = sum(s['count'] for s in sections) or 1
     covered = {c for q in bank for c in q.get('concepts', [])}
     print(f"  {'unit':6} {'concepts':>14}  " + '  '.join(f"{s['name'][:18]:>18}" for s in sections))
     todo = []
@@ -177,6 +188,8 @@ def build(sdir):
         for s in sections:
             have = sum(1 for q in bank if q['unit'] == u['id'] and q['type'] in s['types'])
             need = math.ceil(MIN_EXAMS * s['count'] * u.get('weight', 1) / wsum) if u.get('weight', 1) else 0
+            if uc:  # cap by what the material holds: no padding a small unit with near-duplicates
+                need = min(need, max(1, math.ceil(PER_CONCEPT * len(uc) * s['count'] / total_count)))
             cells.append(f"{have:>4} / min {need:<4}{'!' if have < need else ' '}")
             if have < need:
                 todo.append(f"{u['id']}: {s['name']} has {have}, needs at least {need}")

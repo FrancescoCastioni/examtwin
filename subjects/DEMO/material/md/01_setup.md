@@ -14,7 +14,7 @@ examtwin is an offline exam trainer built from **your own course material**. You
 
 <!-- slide 3 -->
 ## The server
-Run `python serve.py` in the examtwin folder and open **http://127.0.0.1:8770**. The server only answers on your own computer. It must be running for the page to **save** anything: attempts, error reports, reviewed ticks and settings. If the page says "not saved", start the server.
+Double-click **start-examtwin.bat** (Windows) or **start-examtwin.command** (Mac): it starts the server and opens the page. (Or run `python serve.py` in the examtwin folder and open **http://127.0.0.1:8770**.) The server only answers on your own computer. It must be running for the page to **save** anything: attempts, error reports, reviewed ticks and settings. If the page says "not saved", start the server.
 
 <!-- slide 4 -->
 ## One folder per subject

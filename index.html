@@ -6,26 +6,27 @@
 <title>examtwin</title>
 <style>
     :root {
-        --primary: #1a73e8; --primary-hover: #1557b0;
-        --bg-selected: #e8f0fe; --border-selected: #1a73e8;
+        --primary: #1967d2; --primary-hover: #1557b0; --focus: rgba(25,103,210,0.28);
+        --bg-selected: #e8f0fe; --border-selected: #1967d2;
+        --ink: #202124; --muted: #5f6368; --line: #dadce0; --bg: #f8f9fa;
         --correct-bg: #e6f4ea; --correct-border: #137333; --correct-text: #137333;
         --incorrect-bg: #fce8e6; --incorrect-border: #c5221f; --incorrect-text: #c5221f;
         --text-color: #3c4043;
     }
     body {
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6;
-        color: var(--text-color); background-color: #f8f9fa;
+        color: var(--text-color); background-color: var(--bg); accent-color: var(--primary);
         max-width: 900px; margin: 0 auto; padding: 20px 20px 120px 20px;
     }
     .card { background: white; padding: 20px 24px; border-radius: 8px; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3); margin-bottom: 20px; }
-    .header { text-align: center; border-bottom: 3px solid #3c4043; padding: 24px; }
-    .header h1 { font-size: 1.3em; margin: 6px 0; color: #1a73e8; }
+    .header { text-align: center; padding: 22px 24px; }
+    .header h1 { font-size: 1.35em; margin: 2px 0 4px; color: var(--ink); letter-spacing: -0.01em; text-wrap: balance; }
     .header h2 { font-size: 1.05em; margin: 6px 0; font-weight: 600; color: #5f6368; }
     .header p { margin: 4px 0; font-size: 0.95em; color: #5f6368; }
-    .header select { font-size: 0.9em; }
+    .header select { font-size: 0.9em; max-width: 100%; }
     .instructions {
-        background-color: #e8f0fe; border-left: 5px solid #1a73e8; padding: 16px; font-size: 0.95em;
-        margin-bottom: 24px; border-radius: 0 8px 8px 0; color: #1967d2;
+        background-color: #e8f0fe; border: 1px solid #c6dafc; padding: 14px 16px; font-size: 0.95em;
+        margin-bottom: 24px; border-radius: 8px; color: #174ea6;
     }
     h3 { margin: 0 0 10px; color: #202124; font-size: 1.05em; }
     .mode { display: block; padding: 10px 14px; border: 1px solid #e0e0e0; border-radius: 6px; margin-bottom: 8px; cursor: pointer; }
@@ -50,12 +51,15 @@
     .r-box { float: right; cursor: pointer; font-size: 0.9em; }
     .r-row > summary { cursor: pointer; } .r-row[open] > summary { margin-bottom: 8px; }
     .r-row .w-card { box-shadow: none; border: 0; padding: 0; margin: 0; }
+    .md-h { font-weight: 700; color: var(--ink); margin: 14px 0 4px; } .md-h1 { font-size: 1.15em; } .md-h2 { font-size: 1.05em; }
+    .md-q { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 4px 10px; margin: 2px 0; white-space: pre-wrap; }
+    .doc { margin-top: 10px; } .doc table { border-collapse: collapse; margin: 6px 0; } .doc td { border: 1px solid var(--line); padding: 2px 8px; }
     .hidden { display: none !important; }
 
     .question { background: white; margin-bottom: 20px; padding: 20px; border-radius: 8px; border: 1px solid #dadce0; box-shadow: 0 1px 2px 0 rgba(60,64,67,0.1); }
-    .question.correct-question { border-left: 6px solid var(--correct-border); background-color: #f6faf7; }
-    .question.incorrect-question { border-left: 6px solid var(--incorrect-border); background-color: #fdf8f8; }
-    .question.partial-question { border-left: 6px solid #f9ab00; background-color: #fffbf0; }
+    .question.correct-question { border: 2px solid var(--correct-border); background-color: #f6faf7; }
+    .question.incorrect-question { border: 2px solid var(--incorrect-border); background-color: #fdf8f8; }
+    .question.partial-question { border: 2px solid #f9ab00; background-color: #fffbf0; }
     .qmeta { font-size: 0.8em; color: #5f6368; margin-bottom: 4px; }
     .qmeta .tag { background: #fef7e0; color: #b06000; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
     .question-text { font-weight: 600; font-size: 1.05em; margin-bottom: 14px; color: #202124; white-space: pre-wrap; }
@@ -74,12 +78,14 @@
     }
     .single .checkbox { border-radius: 50%; }
     .option.selected .checkbox { border-color: var(--primary); }
-    .option.selected .checkbox::after { content: "X"; }
+    .option.selected .checkbox { background: var(--primary); box-shadow: inset 0 0 0 3px #fff; }
+    .option:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
     .option .letter { font-weight: 600; margin-right: 8px; }
     .locked .option { cursor: default; }
     /* graded answers: thick 3px border so right/wrong is hard to miss; padding shrinks 2px to keep text in place */
     .option.correct, .option.incorrect, .option.missed { border-width: 3px !important; padding: 8px 12px; }
     .option.correct { background-color: var(--correct-bg) !important; border-color: var(--correct-border) !important; color: var(--correct-text); }
+    .option.correct .checkbox, .option.incorrect .checkbox { background: #fff !important; box-shadow: none !important; }
     .option.correct .checkbox { border-color: var(--correct-border) !important; color: var(--correct-text) !important; }
     .option.correct .checkbox::after { content: "✓" !important; }
     .option.missed { border-style: dashed !important; border-color: var(--correct-border) !important; background: #fff !important; }
@@ -90,7 +96,7 @@
     .feedback { margin-top: 12px; padding: 10px 14px; background: #f8f9fa; border-radius: 6px; font-size: 0.93em; }
     .refs { color: #5f6368; font-size: 0.85em; margin-top: 4px; }
     textarea { width: 100%; box-sizing: border-box; min-height: 120px; padding: 10px; font: inherit; border: 1px solid #dadce0; border-radius: 6px; }
-    textarea:focus, input.short:focus { outline: none; border-color: var(--primary); }
+    textarea:focus-visible, input.short:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--focus); }
     input.short { width: 100%; box-sizing: border-box; padding: 8px 10px; font: inherit; border: 1px solid #dadce0; border-radius: 6px; }
     input.short.ok { border: 3px solid var(--correct-border); background: var(--correct-bg); }
     input.short.bad { border: 3px solid var(--incorrect-border); background: var(--incorrect-bg); }
@@ -105,6 +111,7 @@
     .scorebar .pass { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed #c5221f; }
     .scorebar .pass span { position: absolute; top: 20px; left: -24px; font-size: 0.75em; color: #c5221f; white-space: nowrap; }
     .scorebar .ready { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed #188038; }
+    .scorebar .ready.up span { top: -22px; }
     .scorebar .ready span { position: absolute; top: 20px; left: -26px; font-size: 0.75em; color: #188038; white-space: nowrap; }
     .big { font-size: 1.6em; font-weight: 700; color: #202124; }
 
@@ -123,8 +130,11 @@
     @media (max-width: 600px) {
         .controls-panel { padding: 12px; }
         .panel-container { flex-direction: column; align-items: stretch; }
-        .btn-group { flex-direction: column; }
-        .btn { width: 100%; }
+        .controls-panel .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+        .controls-panel .btn { padding: 7px 8px; font-size: 0.85em; }
+        .controls-panel .row { justify-content: space-between; flex-wrap: nowrap; }
+        .score-display, .timer { padding: 5px 10px; font-size: 0.85em; white-space: nowrap; }
+        .panel-container { gap: 8px; }
         .score-display { text-align: center; }
     }
     .examid { display: inline-block; margin-top: 8px; font-family: Consolas, monospace; font-weight: 700; color: #1a73e8; background: #e8f0fe; padding: 2px 10px; border-radius: 12px; }
@@ -149,7 +159,42 @@
     .timer.over { background: #fce8e6; color: #c5221f; }
     .set-grid { display: grid; grid-template-columns: 160px 1fr; gap: 8px 14px; align-items: center; }
     .set-grid input[type=text], .set-grid input[type=date] { padding: 5px 8px; }
+    input[type=text], input[type=number], input[type=date], select {
+        font: inherit; font-size: 0.95em; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+    input[type=text]:focus-visible, input[type=number]:focus-visible, input[type=date]:focus-visible, select:focus-visible {
+        outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--focus); }
+    .btn:focus-visible, .tab:focus-visible, a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    a { color: var(--primary); text-underline-offset: 2px; }
+    ::selection { background: #c6dafc; color: var(--ink); }
+    .big, table.lec, .timer, .score-display, .qscore, .w-score, .scorebar { font-variant-numeric: tabular-nums; }
+    .dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 8px; vertical-align: 0.05em; background: #9aa0a6; }
+    .dot.red { background: #c5221f; } .dot.amber { background: #f9ab00; } .dot.green { background: #188038; }
+    .pill { display: inline-block; font-size: 0.5em; font-weight: 700; padding: 3px 10px; border-radius: 12px; vertical-align: middle; }
+    .pill.ok { background: var(--correct-bg); color: var(--correct-text); } .pill.bad { background: var(--incorrect-bg); color: var(--incorrect-text); }
+    .wiz input.short { padding: 10px 12px; font-size: 1em; }
+    .wiz h2 { font-size: 1.25em; margin: 0 0 6px; color: #202124; }
+    .wiz-bar { height: 8px; background: #f1f3f4; border-radius: 4px; overflow: hidden; margin: 6px 0 22px; }
+    .wiz-bar i { display: block; height: 100%; background: var(--primary); transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    @media (prefers-reduced-motion: reduce) { .wiz-bar i { transition: none; } }
+    .wiz-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .wiz-done li { margin-bottom: 14px; }
     textarea.code { font-family: Consolas, monospace; font-size: 0.88em; min-height: 260px; }
+    /* phone overrides: after the base rules so they win */
+    @media (max-width: 600px) {
+        .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+        .tab { white-space: nowrap; }
+        .set-grid { grid-template-columns: 1fr; gap: 4px; }
+        .set-grid > label { margin-top: 8px; font-weight: 600; }
+        /* wide editing tables become one card per row */
+        table.stack thead { display: none; }
+        table.stack tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+        table.stack td { border: 0; padding: 0; }
+        table.stack td[data-label]::before { content: attr(data-label); display: block; font-size: 0.8em; color: var(--muted); font-weight: 600; }
+        table.stack td.wide { grid-column: 1 / -1; }
+        table.stack td input[type=number], table.stack td select { width: 100%; box-sizing: border-box; }
+        .wiz-nav { flex-wrap: nowrap; align-items: flex-end; }
+        .wiz-nav > span:last-child { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+    }
 </style>
 </head>
 <body>
@@ -163,6 +208,7 @@
 </div>
 
 <div id="loadError" class="card hidden" style="color:#c5221f"></div>
+<div id="wizard" class="hidden"></div>
 
 <!-- START SCREEN -->
 <div id="startScreen" class="hidden">
@@ -207,8 +253,9 @@
     </div>
     <div id="tabSettings" class="hidden"></div>
     <div id="tabNew">
+    <div id="draftBox" class="notice hidden"></div>
     <div id="resumeBox" class="card hidden">
-        <h3>Unfinished exam</h3>
+        <h3 id="resumeTitle">Unfinished exam</h3>
         <p class="muted" id="resumeInfo"></p>
         <button id="resumeBtn" class="btn btn-primary">Resume</button>
         <button id="discardBtn" class="btn btn-secondary">Discard</button>
@@ -300,7 +347,7 @@
     let SUBJECTS = [], SUBJ = null, CODE = '', BASE = '', SCALE = null, SEC = {}, UNITS = [];
     let BANK = [], byId = {}, TUTOR = [], DROP = new Set(), WRITTEN = [], NOTES = [];
     const REVIEWED = new Map();
-    let K = {}, EXAM_MS = 0, EXAM_DAY = null, READY = 0;
+    let K = {}, EXAM_MS = 0, EXAM_DAY = null, READY = 0, LO = 0;
     let st = null;   // { exam, started, submitted, solutions, items: [{ id, section, order?, marks?, text?, revealed?, ticks? }] }
 
     // ---------- storage: one namespace per subject ----------
@@ -331,9 +378,17 @@
     const isSingle = q => q.type === 'tf' || !!q.single;
     const isClosed = q => q.type !== 'open';
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.\s]+$/, '').replace(/\s+/g, ' ').trim();
+    // "0.5", "-2,75", "1/3" → number; anything else (like "0.5abc") → null
+    function numberOf(text) {
+        const t = String(text).trim().replace(/,/g, '.').replace(/\s+/g, '');
+        let m = t.match(/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i);
+        if (m) return parseFloat(t);
+        m = t.match(/^([-+]?\d+)\/(\d+)$/);
+        return m && +m[2] ? +m[1] / +m[2] : null;
+    }
     function shortOk(q, text) {
         if (!String(text).trim()) return false;
-        if (q.numeric) { const x = parseFloat(String(text).replace(',', '.')); return Number.isFinite(x) && Math.abs(x - q.numeric.value) <= (q.numeric.tol || 0); }
+        if (q.numeric) { const x = numberOf(text); return x !== null && Math.abs(x - q.numeric.value) <= (q.numeric.tol || 0) + 1e-9; }
         return (q.answers || []).some(a => norm(a) === norm(text));
     }
     const accepted = q => q.numeric ? `${q.numeric.value}${q.numeric.tol ? ` (± ${q.numeric.tol})` : ''}` : (q.answers || []).join(' / ');
@@ -389,11 +444,11 @@
             for (const [id, score] of Object.entries(g.grades || {})) {
                 if (!byId[id]) continue;
                 const f = score / 10, a = r && r.answers.find(x => x.id === id);
-                if (a) { if (r.max && a.p) r.grade += (f - a.f) * a.p * SCALE.max / r.max; a.f = f; }
+                if (a) { if (r.max && a.p) r.grade += (f - a.f) * a.p * (SCALE.max - LO) / r.max; a.f = f; }
                 else {   // unrevealed in the app: add it with its points
                     const s = SUBJ.exam.sections.find(x => x.types.includes('open')), p = s ? s.points / s.count : 0;
                     extra.push({ id, u: byId[id].unit, t: 'open', f, p });
-                    if (r && r.max) r.grade += f * p * SCALE.max / r.max;
+                    if (r && r.max) r.grade += f * p * (SCALE.max - LO) / r.max;
                 }
             }
             if (r) r.answers.push(...extra);
@@ -413,16 +468,16 @@
         }
         const ids = UNITS.map(u => u.id);
         const weak = ids.filter(u => un[u].pct !== null && un[u].pct < 50).sort((a, b) => un[a].pct - un[b].pct);
-        let state, reason;
-        if (sims.length < 3) { state = '⚪ Not enough data'; reason = `${sims.length} of 3 exams done. Do ${3 - sims.length} more for a first estimate.`; }
-        else if (mean < SCALE.pass) { state = '🔴 Not ready'; reason = `Average ${fmt(mean)}/${SCALE.max} is below the pass mark (${SCALE.pass}).` + (weak.length ? ` Weakest: ${weak.slice(0, 3).map(u => `${u} ${Math.round(un[u].pct)}%`).join(', ')}.` : ''); }
+        let state, reason, tone;
+        if (sims.length < 3) { state = 'Not enough data'; tone = ''; reason = `${sims.length} of 3 exams done. Do ${3 - sims.length} more for a first estimate.`; }
+        else if (mean < SCALE.pass) { state = 'Not ready'; tone = 'red'; reason = `Average ${G(mean)} is below the pass mark (${M(SCALE.pass)}).` + (weak.length ? ` Weakest: ${weak.slice(0, 3).map(u => `${u} ${Math.round(un[u].pct)}%`).join(', ')}.` : ''); }
         else if (mean < READY || weak.length) {
-            state = '🟡 Borderline';
-            reason = weak.length ? `${weak.map(u => `${u} at ${Math.round(un[u].pct)}%`).join(', ')}. Practise ${weak[0]}.` : `Average ${fmt(mean)}/${SCALE.max} passes, but below the "ready" mark (${fmt(READY)}).`;
-        } else { state = '🟢 Ready'; reason = `Average ${fmt(mean)}/${SCALE.max} and no unit below 50%. Keep it up with full simulations.`; }
+            state = 'Borderline'; tone = 'amber';
+            reason = weak.length ? `${weak.map(u => `${u} at ${Math.round(un[u].pct)}%`).join(', ')}. Practise ${weak[0]}.` : `Average ${G(mean)} passes, but below the "ready" mark (${M(READY)}).`;
+        } else { state = 'Ready'; tone = 'green'; reason = `Average ${G(mean)} and no unit below 50%. Keep it up with full simulations.`; }
         const last = sims[sims.length - 1];
-        const trend = sims.length < 2 ? '' : last > mean + SCALE.max / 30 ? '↑ improving' : last < mean - SCALE.max / 30 ? '↓ dropping' : '→ steady';
-        return { sims: sims.length, mean, trend, un, weak, state, reason };
+        const trend = sims.length < 2 ? '' : last > mean + (SCALE.max - LO) / 30 ? '↑ improving' : last < mean - (SCALE.max - LO) / 30 ? '↓ dropping' : '→ steady';
+        return { sims: sims.length, mean, trend, un, weak, state, reason, tone };
     }
     const practiseCounts = () => Object.fromEntries(SUBJ.exam.sections.map(s => [s.id, Math.max(1, Math.ceil(s.count / 2))]));
     function renderProgress() {
@@ -436,27 +491,48 @@
         const rows = UNITS.slice().sort((a, b) => (p.un[a.id].pct ?? 101) - (p.un[b.id].pct ?? 101)).map(u => {
             const r = p.un[u.id];
             const bar = r.pct === null ? '—' : `<span class="minibar${r.pct < 50 ? ' weak' : ''}"><i style="width:${r.pct}%"></i></span>${Math.round(r.pct)}%`;
-            return `<tr><td><strong>${esc(u.id)}</strong> <span class="muted">${esc(u.name)}</span></td><td>${bar}</td><td>${r.pct === null ? '—' : pctCell(r.closed)}</td><td>${r.pct === null ? '—' : pctCell(r.open)}</td>
-                    <td>${r.n}</td><td><button class="btn btn-secondary btn-small" data-practise="${esc(u.id)}">Practise</button></td></tr>`;
+            return `<tr><td class="wide"><strong>${esc(u.id)}</strong> <span class="muted">${esc(u.name)}</span></td><td class="wide" data-label="Score">${bar}</td><td data-label="Closed">${r.pct === null ? '—' : pctCell(r.closed)}</td><td data-label="Open">${r.pct === null ? '—' : pctCell(r.open)}</td>
+                    <td data-label="Answered">${r.n}</td><td><button class="btn btn-secondary btn-small" data-practise="${esc(u.id)}">Practise</button></td></tr>`;
         }).join('');
         const nG = TUTOR.reduce((n, g) => n + Object.keys(g.grades || {}).length, 0);
         box.innerHTML = `<div class="card">
                 <h3>Preparedness</h3>
-                <div class="status">${p.state}</div><p>${esc(p.reason)}</p>
-                <div class="big">${p.mean === null ? `– / ${SCALE.max}` : `${fmt(p.mean)} / ${SCALE.max}`} <span class="muted">${p.trend}</span></div>
-                <div class="scorebar"><div class="fill" style="width:${p.mean === null ? 0 : Math.min(100, p.mean / SCALE.max * 100)}%"></div>
-                    <div class="pass" style="left:${SCALE.pass / SCALE.max * 100}%"><span>pass ${SCALE.pass}</span></div>
-                    <div class="ready" style="left:${READY / SCALE.max * 100}%"><span>ready ${fmt(READY)}</span></div></div>
+                <div class="status"><span class="dot ${p.tone}" aria-hidden="true"></span>${p.state}</div><p>${esc(p.reason)}</p>
+                <div class="big">${p.mean === null ? '–' : G(p.mean)} <span class="muted">${p.trend}</span></div>
+                <div class="scorebar"><div class="fill" style="width:${p.mean === null ? 0 : pos(p.mean)}%"></div>
+                    <div class="pass" style="left:${pos(SCALE.pass)}%"><span>pass ${M(SCALE.pass)}</span></div>
+                    <div class="ready${pos(READY) - pos(SCALE.pass) < 14 ? ' up' : ''}" style="left:${pos(READY)}%"><span>ready ${M(READY)}</span></div></div>
                 <p class="muted">Average of all ${p.sims} exams done (simulations and practice)${dayTxt}</p>
             </div>
             <div class="card">
                 <h3>By unit</h3>
-                ${nG ? `<p class="muted">✍️ ${nG} open answers graded by your AI (<code>write_up/grades.json</code>) replace your self-ticks.</p>` : ''}
+                ${nG ? `<p class="muted">${nG} open answers graded by your AI (<code>write_up/grades.json</code>) replace your self-ticks.</p>` : ''}
                 <p class="muted">Each unit's last 20 answered questions, from every graded session. "—" = fewer than 5 answered. Practise = a half-size set on that unit.</p>
-                <table class="lec"><thead><tr><th>Unit</th><th>Score</th><th>Closed</th><th>Open</th><th>Answered</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+                <table class="lec stack"><thead><tr><th>Unit</th><th>Score</th><th>Closed</th><th>Open</th><th>Answered</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+            </div>
+            <div class="card">
+                <h3>Graded exams</h3>
+                ${TUTOR.length ? `<p class="muted">Your AI's review of each graded exam: scores, what was missing, model answers, what to practise.</p>` +
+                    TUTOR.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(g => `<details class="r-row" data-doc="${esc(g.review || `write_up/reviews/review_${g.exam}.md`)}">
+                        <summary><strong>${esc(g.exam)}</strong> <span class="muted">· ${esc(String(g.date || '').slice(0, 10))} · ${g.kind === 'practice' ? 'practice' : 'exam'} · ${Object.keys(g.grades || {}).length} open answers graded</span></summary>
+                        <div class="doc muted">Loading…</div></details>`).join('')
+                  : '<p class="muted">No graded exams yet. After an exam, tell your AI <b>did a new exam</b>; its review appears here.</p>'}
+            </div>
+            <div class="card">
+                <h3>Revision sheets</h3>
+                <p class="muted">Every concept of each unit in one line: the list your questions are built from.</p>
+                ${UNITS.map(u => `<details class="r-row" data-doc="concepts/${esc(u.id)}.md"><summary><strong>${esc(u.id)}</strong> <span class="muted">${esc(u.name)}</span></summary>
+                    <div class="doc muted">Loading…</div></details>`).join('')}
             </div>
             <div class="card"><button id="resetProgressBtn" class="btn btn-danger btn-small">Reset progress</button>
                 <span class="muted"> Deletes every saved result in this browser (exams, history and mistakes are kept).</span></div>`;
+        if (!box.dataset.toggleReady) box.dataset.toggleReady = '1', box.addEventListener('toggle', async e => {   // load a review / concept list the first time it is opened (listener added once)
+            const d = e.target; if (!d.open || !d.dataset.doc || d.dataset.loaded) return;
+            d.dataset.loaded = '1';
+            const r = await fetch(BASE + d.dataset.doc, { cache: 'no-store' }).catch(() => null);
+            const out = d.querySelector('.doc'); out.classList.remove('muted');
+            out.innerHTML = r && r.ok ? md(await r.text()) : `<span class="muted">Not written yet (<code>${esc(d.dataset.doc)}</code>).</span>`;
+        }, true);
         $('resetProgressBtn').onclick = () => { if (confirm('Delete all saved results and start the progress from zero?')) { store.del(K.results); renderProgress(); } };
         box.querySelectorAll('[data-practise]').forEach(b => b.onclick = () => launch({
             kind: 'practice', mode: 'balanced', counts: practiseCounts(), filters: { units: [b.dataset.practise], incPast: true, onlyPast: false, incExtra: true } }));
@@ -472,12 +548,15 @@
     }
 
     // ---------- shared list helpers ----------
-    // markdown-lite: **bold**, "- " bullets, | tables |, line breaks
+    // markdown-lite: # headings, **bold**, `code`, "- " bullets, > quotes, | tables |, line breaks
     const md = t => esc(t || '').split('\n').map(l => {
         if (/^\|[-| ]+\|$/.test(l.trim())) return '';
+        const h = l.match(/^(#{1,6})\s+(.*)$/);
+        if (h) return `<div class="md-h md-h${Math.min(h[1].length, 3)}">${h[2]}</div>`;
+        if (/^&gt;\s?/.test(l)) return `<div class="md-q">${l.replace(/^&gt;\s?/, '')}</div>`;
         if (l.trim().startsWith('|')) return '<table><tr>' + l.trim().slice(1, -1).split('|').map(c => `<td>${c.trim()}</td>`).join('') + '</tr></table>';
         return (l.startsWith('- ') ? '• ' + l.slice(2) : l) + '<br>';
-    }).join('').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/<\/table><table>/g, '');
+    }).join('').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/<\/table><table>/g, '');
     const unitOrder = ids => UNITS.map(u => u.id).filter(u => ids.has(u));
     const fillOnce = (sel, vals) => { if (sel.options.length === 1) vals.forEach(v => sel.add(new Option(v, v))); };
     // "N still to review" in the filter bar and on the tab label
@@ -562,7 +641,6 @@
     }
 
     // ---------- Reviewed tab: answers ticked as reviewed (write_up/reviewed.json via serve.py), newest tick first ----------
-    // One-way on purpose: to undo a tick, delete its entry from write_up/reviewed.json (see GUIDE.md).
     const reviewBox = key => `<label class="r-box"><input type="checkbox" data-review="${esc(key)}"> Reviewed</label>`;
     async function markReviewed(box) {
         try {
@@ -587,7 +665,15 @@
             : !rows.length ? '<div class="card muted">No answers match these filters.</div>'
             : rows.map(x => `<details class="card r-row"><summary><span class="w-score ok">${x.t === 'w' ? 'Written' : 'Closed'}</span>
                 <strong>${esc(x.r.id)}</strong> · ${esc(x.q.topic)} · ${esc(x.s)} <span class="muted">· ${esc(x.r.exam)} · reviewed ${esc(x.at.slice(0, 10))}</span></summary>
+                <button class="btn btn-secondary btn-small" data-unreview="${esc(x.r.exam + '|' + x.r.id)}">Undo: back to ${x.t === 'w' ? 'Written answers' : 'Closed questions'}</button>
                 ${x.t === 'w' ? wCard(x.r, false) : cCard(x.r, false)}</details>`).join('');
+    }
+    async function undoReviewed(btn) {
+        try {
+            await post('api/unreviewed', { subject: CODE, key: btn.dataset.unreview });
+            REVIEWED.delete(btn.dataset.unreview);
+            renderWritten(); renderClosed(); renderReviewed();
+        } catch (e) { alert('Not saved: is the examtwin server running? (' + e.message + ')'); }
     }
 
     // ---------- Settings tab: subject settings, teacher-style note, prompts (all saved to files by serve.py) ----------
@@ -595,33 +681,33 @@
         const box = $('tabSettings'), ex = SUBJ.exam;
         const [noteR, names] = await Promise.all([fetch(BASE + 'SUBJECT.md', { cache: 'no-store' }), getJSON('api/prompts', [])]);
         const note = noteR.ok ? await noteR.text() : '';
-        const secRow = s => `<tr><td><input type="text" data-f="id" value="${esc(s.id)}"></td><td><input type="text" data-f="name" value="${esc(s.name)}"></td>
-            <td><input type="text" data-f="types" value="${esc(s.types.join(', '))}" title="mcq, tf, short, open"></td>
-            <td><input type="number" data-f="count" min="1" value="${s.count}"></td><td><input type="number" data-f="points" min="0" step="any" value="${s.points}"></td>
-            <td><select data-f="scoring"><option value="partial">partial</option><option value="all" ${s.scoring === 'all' ? 'selected' : ''}>all-or-nothing</option></select></td>
-            <td><input type="number" data-f="penalty" min="0" step="any" value="${s.penalty || 0}"></td><td><button class="btn btn-danger btn-small" data-del>✕</button></td></tr>`;
+        const secRow = s => `<tr><td data-label="Id"><input type="text" data-f="id" value="${esc(s.id)}" aria-label="Section id" style="width:4em"></td><td data-label="Name"><input type="text" data-f="name" value="${esc(s.name)}" aria-label="Section name"></td>
+            <td class="wide" data-label="Types"><input type="text" data-f="types" value="${esc(s.types.join(', '))}" title="mcq, tf, short, open" aria-label="Question types"></td>
+            <td data-label="Count"><input type="number" data-f="count" min="1" value="${s.count}" aria-label="Number of questions"></td><td data-label="Points"><input type="number" data-f="points" min="0" step="any" value="${s.points}" aria-label="Points"></td>
+            <td data-label="MCQ scoring"><select data-f="scoring" aria-label="Multiple-choice scoring"><option value="partial">partial</option><option value="all" ${s.scoring === 'all' ? 'selected' : ''}>all-or-nothing</option></select></td>
+            <td data-label="Penalty"><input type="number" data-f="penalty" min="0" step="any" value="${s.penalty || 0}" aria-label="Penalty"></td><td><button class="btn btn-danger btn-small" data-del aria-label="Remove section">✕</button></td></tr>`;
         box.innerHTML = `<div class="card">
                 <h3>Subject: ${esc(CODE)}</h3>
                 <p class="muted">Saved to <code>subjects/${esc(CODE)}/subject.json</code>. Your AI reads the same file.</p>
+                <p><button class="btn btn-secondary btn-small" data-openfolder>Open the material folder</button>
+                    <span class="muted" data-openmsg>Add course files to <code>course/</code>, past exams to <code>past-exams/</code>, then tell your AI <b>convert</b>.</span></p>
                 <div class="set-grid">
                     <label>Name</label><input type="text" id="sName" value="${esc(SUBJ.name)}">
                     <label>Teacher</label><input type="text" id="sTeacher" value="${esc(SUBJ.teacher || '')}">
                     <label>Exam date</label><input type="date" id="sDate" value="${esc(ex.date || '')}">
                     <label>Duration (minutes)</label><input type="number" id="sMinutes" min="0" value="${ex.minutes || 0}">
-                    <label>Grade scale</label><span>max <input type="number" id="sMax" min="1" step="any" value="${SCALE.max}">
-                        pass <input type="number" id="sPass" min="0" step="any" value="${SCALE.pass}">
-                        ready <input type="number" id="sReady" min="0" step="any" value="${SCALE.ready ?? ''}" placeholder="auto"></span>
+                    <label>Grade scale</label><div id="sScale"></div>
                 </div>
                 <h3 style="margin-top:16px">Exam sections</h3>
                 <p class="muted">types: mcq, tf, short, open · points = the whole section · penalty = share of a question's points lost per wrong mark (0 = none).</p>
-                <table class="lec" id="secTable"><thead><tr><th>Id</th><th>Name</th><th>Types</th><th>Count</th><th>Points</th><th>MCQ scoring</th><th>Penalty</th><th></th></tr></thead>
+                <table class="lec stack" id="secTable"><thead><tr><th>Id</th><th>Name</th><th>Types</th><th>Count</th><th>Points</th><th>MCQ scoring</th><th>Penalty</th><th></th></tr></thead>
                     <tbody>${ex.sections.map(secRow).join('')}</tbody></table>
                 <button class="btn btn-secondary btn-small" id="addSec">Add section</button>
                 <h3 style="margin-top:16px">Units</h3>
                 <p class="muted">Weight = how many questions this unit gets in a balanced exam, relative to the others (0 = never).</p>
                 <table class="lec" id="unitTable"><thead><tr><th>Id</th><th>Name</th><th>Weight</th></tr></thead>
-                    <tbody>${UNITS.map(u => `<tr data-id="${esc(u.id)}"><td>${esc(u.id)}</td><td><input type="text" data-f="name" value="${esc(u.name)}"></td>
-                        <td><input type="number" data-f="weight" min="0" step="any" value="${u.weight ?? 1}"></td></tr>`).join('')}</tbody></table>
+                    <tbody>${UNITS.map(u => `<tr data-id="${esc(u.id)}"><td>${esc(u.id)}</td><td><input type="text" data-f="name" value="${esc(u.name)}" aria-label="${esc(u.id)} name"></td>
+                        <td><input type="number" data-f="weight" aria-label="${esc(u.id)} weight" min="0" step="any" value="${u.weight ?? 1}"></td></tr>`).join('')}</tbody></table>
                 <div class="row"><button class="btn btn-primary" id="saveSubject">Save subject settings</button><span id="subjMsg" class="muted"></span></div>
             </div>
             <div class="card">
@@ -643,11 +729,12 @@
             ${SUBJECTS.some(s => s.code === 'DEMO') ? `<div class="card"><h3>Demo subject</h3>
                 <p class="muted">Done with the demo? Remove it. The full process stays in <code>GUIDE.md</code>.</p>
                 <button class="btn btn-danger" id="removeDemo">Remove the demo subject</button></div>` : ''}`;
+        const scaleEd = scaleEditor($('sScale'), SUBJ.exam.scale);
+        box.querySelector('[data-openfolder]').onclick = openFolder;
         const flash = (id, t) => { $(id).textContent = t; setTimeout(() => $(id).textContent = '', 4000); };
         box.querySelector('#secTable').addEventListener('click', e => { if (e.target.dataset.del !== undefined) e.target.closest('tr').remove(); });
         $('addSec').onclick = () => $('secTable').tBodies[0].insertAdjacentHTML('beforeend', secRow({ id: '', name: '', types: ['mcq'], count: 1, points: 1, scoring: 'partial' }));
         $('saveSubject').onclick = async () => {
-            const num = id => parseFloat($(id).value);
             const sections = [...$('secTable').tBodies[0].rows].map(tr => {
                 const v = f => tr.querySelector(`[data-f=${f}]`).value.trim();
                 const s = { id: v('id'), name: v('name'), types: v('types').split(/[\s,]+/).filter(Boolean), count: parseInt(v('count')), points: parseFloat(v('points')), scoring: v('scoring') };
@@ -656,12 +743,17 @@
             });
             const bad = sections.find(s => !s.id || !s.name || !s.types.length || s.types.some(t => !['mcq', 'tf', 'short', 'open'].includes(t)) || !(s.count >= 1) || !(s.points > 0));
             if (bad || !sections.length || new Set(sections.map(s => s.id)).size !== sections.length) return flash('subjMsg', '⚠️ Every section needs a unique id, a name, valid types, count ≥ 1 and points > 0.');
-            if (!(num('sMax') > 0) || !(num('sPass') >= 0) || num('sPass') > num('sMax')) return flash('subjMsg', '⚠️ The pass mark must be between 0 and max.');
+            const sc = scaleEd.get();
+            if (sc.error) return flash('subjMsg', '⚠️ Grade scale: ' + sc.error);
+            const mins = $('sMinutes').value.trim();
+            if (!/^\d+$/.test(mins)) return flash('subjMsg', '⚠️ Duration: whole minutes, 0 or more (0 = no timer).');
+            const weights = [...$('unitTable').querySelectorAll('[data-f=weight]')].map(i => i.value.trim());
+            if (weights.some(w => !/^\d+(\.\d+)?$/.test(w))) return flash('subjMsg', '⚠️ Every unit needs a weight: a number, 0 or more (0 = never in exams).');
             const next = { ...SUBJ, name: $('sName').value.trim() || SUBJ.name, teacher: $('sTeacher').value.trim(),
-                exam: { ...ex, date: $('sDate').value, minutes: parseInt($('sMinutes').value) || 0,
-                        scale: { max: num('sMax'), pass: num('sPass'), ...(Number.isFinite(num('sReady')) ? { ready: num('sReady') } : {}) }, sections },
+                exam: { ...ex, date: $('sDate').value, minutes: parseInt(mins),
+                        scale: sc.scale, sections },
                 units: UNITS.map(u => { const tr = $('unitTable').querySelector(`tr[data-id="${CSS.escape(u.id)}"]`);
-                    return { ...u, name: tr.querySelector('[data-f=name]').value.trim() || u.name, weight: Math.max(0, parseFloat(tr.querySelector('[data-f=weight]').value) || 0) }; }) };
+                    return { ...u, name: tr.querySelector('[data-f=name]').value.trim() || u.name, weight: parseFloat(tr.querySelector('[data-f=weight]').value) }; }) };
             try { await post('api/file', { path: `subjects/${CODE}/subject.json`, text: JSON.stringify(next, null, 2) + '\n' }); location.reload(); }
             catch (e) { flash('subjMsg', '⚠️ Not saved: ' + e.message); }
         };
@@ -694,7 +786,12 @@
 
     // ---------- helpers ----------
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const fmt = x => (Math.round(x * 100) / 100).toFixed(2).replace(/\.00$/, '');
+    const fmt = x => (Math.sign(x) * Math.round(Math.abs(x) * 100) / 100).toFixed(2).replace(/\.00$/, '');
+    // grades: G = "14.5 / 20" or "B (78%)", M = the bare mark, pos = % along a score bar
+    const bandOf = (sc, pct) => [...sc.bands].sort((a, b) => b.min - a.min).find(b => pct >= b.min - 1e-9)?.label ?? '?';
+    const G = x => SCALE.bands ? `${bandOf(SCALE, x)} (${Math.round(x)}%)` : `${fmt(x)} / ${SCALE.max}`;
+    const M = x => SCALE.bands ? bandOf(SCALE, x) : fmt(x);
+    const pos = x => Math.max(0, Math.min(100, (x - LO) / (SCALE.max - LO) * 100));
     const LETTERS = 'ABCDEFGH';
     const stamp = (d = new Date()) => {
         const p = n => String(n).padStart(2, '0');
@@ -704,6 +801,322 @@
     const kindName = k => ({ exam: 'Exam simulation', practice: 'Practice', retry: 'Retry mistakes' }[k]);
     const modeLabel = ex => ex.kind === 'exam' ? `${kindName(ex.kind)} (${ex.mode}${ex.only && SEC[ex.only] ? `, only ${SEC[ex.only].name}` : ''})` : kindName(ex.kind);
     async function getJSON(path, d) { try { const r = await fetch(path, { cache: 'no-store' }); return r.ok ? await r.json() : d; } catch { return d; } }
+
+    // ---------- grading scales: country presets + the editor shared by the wizard and Settings ----------
+    // Typical values, always editable: each university or teacher may convert differently.
+    const PRESETS = (() => {
+        const B = (pass, s) => ({ pass, bands: s.split(' ').map(x => { const [label, min] = x.split('@'); return { label, min: +min }; }) });
+        return {
+            Portugal: { max: 20, pass: 9.5 }, Spain: { max: 10, pass: 5 }, France: { max: 20, pass: 10 }, Belgium: { max: 20, pass: 10 },
+            Italy: { max: 30, pass: 18 }, Netherlands: { min: 1, max: 10, pass: 5.5 }, Switzerland: { min: 1, max: 6, pass: 4 },
+            Germany: B(50, '1.0@95 1.3@90 1.7@85 2.0@80 2.3@75 2.7@70 3.0@65 3.3@60 3.7@55 4.0@50 5.0@0'),
+            Austria: B(50, '1@87.5 2@75 3@62.5 4@50 5@0'),
+            Poland: B(51, '5.0@91 4.5@81 4.0@71 3.5@61 3.0@51 2.0@0'),
+            Denmark: B(50, '12@90 10@80 7@65 4@55 02@50 00@20 -3@0'),
+            'United Kingdom': B(40, 'First@70 2:1@60 2:2@50 Third@40 Fail@0'),
+            USA: B(60, 'A@90 B@80 C@70 D@60 F@0'),
+            'Other: number scale': { max: 20, pass: 10 },
+            'Other: grade bands': B(50, 'Pass@50 Fail@0')
+        };
+    })();
+    function scaleError(sc) {
+        const ok = x => typeof x === 'number' && Number.isFinite(x);
+        if (sc.bands) {
+            if (sc.bands.length < 2 || sc.bands.some(b => !String(b.label).trim() || !ok(b.min) || b.min < 0 || b.min > 100)) return 'every grade needs a name and a % between 0 and 100.';
+            if (!sc.bands.some(b => b.min === 0)) return 'one grade must start at 0 % (the lowest grade).';
+            if (!ok(sc.pass)) return 'pick the lowest passing grade.';
+            if (ok(sc.ready) && sc.ready < sc.pass) return 'the "ready" grade must be at least the passing grade.';
+            return '';
+        }
+        const lo = ok(sc.min) ? sc.min : 0;
+        if (!ok(sc.max) || sc.max <= lo) return 'the highest grade must be above the lowest.';
+        if (!ok(sc.pass) || sc.pass < lo || sc.pass > sc.max) return 'the pass mark must be between the lowest and the highest grade.';
+        if (ok(sc.ready) && (sc.ready < sc.pass || sc.ready > sc.max)) return 'the "ready" mark must be between the pass mark and the highest grade.';
+        return '';
+    }
+    const cleanScale = sc => ({ ...(sc.country ? { country: sc.country } : {}), ...(sc.bands
+        ? { bands: sc.bands.map(b => ({ label: String(b.label).trim(), min: b.min })).sort((a, b) => b.min - a.min) }
+        : { ...(sc.min ? { min: sc.min } : {}), max: sc.max }), pass: sc.pass, ...(Number.isFinite(sc.ready) ? { ready: sc.ready } : {}) });
+    const gradeAt = (sc, pct) => sc.bands ? bandOf(sc, pct) : fmt((sc.min || 0) + pct / 100 * (sc.max - (sc.min || 0)));
+    // Renders into box; onChange(scale) on every edit; get() → { scale } or { error }.
+    function scaleEditor(box, init, onChange) {
+        let sc = init ? JSON.parse(JSON.stringify(init)) : null;
+        const changed = () => onChange && onChange(sc);
+        function draw() {
+            const sel = `<select data-k="country"><option value="">${sc ? 'Your own scale' : 'Choose your country…'}</option>` +
+                Object.keys(PRESETS).map(n => `<option ${sc && n === sc.country ? 'selected' : ''}>${esc(n)}</option>`).join('') + '</select>';
+            let body = '';
+            if (sc && sc.bands) {
+                const opt = k => sc.bands.map((b, i) => `<option value="${i}" ${b.min === sc[k] ? 'selected' : ''}>${esc(b.label)}</option>`).join('');
+                body = `<table class="lec" style="max-width:380px"><thead><tr><th>Grade</th><th>From (% of points)</th><th></th></tr></thead><tbody>` +
+                    sc.bands.map((b, i) => `<tr><td><input type="text" data-b="label" data-i="${i}" value="${esc(b.label)}" aria-label="Grade name"></td>
+                        <td><input type="number" data-b="min" data-i="${i}" min="0" max="100" step="any" value="${Number.isFinite(b.min) ? b.min : ''}" aria-label="From % of points"></td>
+                        <td><button type="button" class="btn btn-danger btn-small" data-delband="${i}" aria-label="Remove grade">✕</button></td></tr>`).join('') +
+                    `</tbody></table><button type="button" class="btn btn-secondary btn-small" data-addband>+ Add grade</button>
+                    <div class="row"><label>Lowest passing grade <select data-k="pass">${opt('pass')}</select></label>
+                        <label>"Ready" grade <select data-k="ready"><option value="">auto</option>${opt('ready')}</select></label></div>`;
+            } else if (sc) {
+                body = '<div class="row">' + [['min', 'Lowest grade'], ['max', 'Highest grade'], ['pass', 'Pass mark'], ['ready', '"Ready" mark']].map(([k, l]) =>
+                    `<label>${l} <input type="number" step="any" data-k="${k}" value="${sc[k] ?? (k === 'min' ? 0 : '')}" ${k === 'ready' ? 'placeholder="auto"' : ''}></label>`).join('') + '</div>';
+            }
+            box.innerHTML = `<div class="row"><label>Country ${sel}</label></div>${body}<p class="muted" data-preview></p>`;
+            preview();
+        }
+        function read() {
+            if (!sc) return;
+            box.querySelectorAll('[data-b]').forEach(el => { const b = sc.bands[+el.dataset.i]; b[el.dataset.b] = el.dataset.b === 'min' ? parseFloat(el.value) : el.value; });
+            box.querySelectorAll('[data-k]').forEach(el => {
+                const k = el.dataset.k; if (k === 'country') return;
+                const v = sc.bands ? (el.value === '' ? NaN : sc.bands[+el.value]?.min) : parseFloat(el.value);
+                if (Number.isFinite(v)) sc[k] = v; else delete sc[k];
+            });
+        }
+        function preview() {
+            const p = box.querySelector('[data-preview]'), e = sc && scaleError(sc);
+            p.textContent = !sc ? '' : e ? '⚠️ ' + e[0].toUpperCase() + e.slice(1) : 'Examples: ' + [40, 50, 60, 75, 90, 100].map(x => `${x}% of points → ${gradeAt(sc, x)}`).join(' · ');
+        }
+        box.oninput = () => { read(); preview(); changed(); };
+        box.onchange = e => {
+            const t = e.target;
+            if (t.dataset.k === 'country') { if (t.value) sc = { ...JSON.parse(JSON.stringify(PRESETS[t.value])), country: t.value }; draw(); }
+            else { read(); if (t.dataset.b) draw(); else preview(); }   // band edits change the pass/ready lists
+            changed();
+        };
+        box.onclick = e => {
+            const t = e.target;
+            if (t.dataset.addband !== undefined) { read(); sc.bands.push({ label: '', min: NaN }); }
+            else if (t.dataset.delband !== undefined) { read(); sc.bands.splice(+t.dataset.delband, 1); }
+            else return;
+            draw(); changed();
+        };
+        draw();
+        return { get() { read(); const e = sc ? scaleError(sc) : 'pick your country or a scale.'; return e ? { error: e } : { scale: cleanScale(sc) }; } };
+    }
+
+    // ---------- onboarding wizard: one question per screen, then serve.py creates the subject (docs/ONBOARDING_SPEC.md) ----------
+    const AIS = { claude: ['Claude Code', 'the claude command in a terminal'], codex: ['Codex CLI', 'the codex command in a terminal'], gemini: ['Gemini CLI', 'the gemini command in a terminal'],
+                  other: ['Another AI that edits files', 'Cursor, Copilot, Windsurf…'], chat: ['An AI chat in the browser', 'ChatGPT, claude.ai, Gemini…'] };
+    const TYPE_NAMES = { mcq: 'Multiple choice', tf: 'True / false', short: 'Short answer or number', open: 'Written (open) answer' };
+    const PENALTIES = [[0, 'none'], [0.25, '−¼ of the question'], [1 / 3, '−⅓ of the question'], [0.5, '−½ of the question'], [1, '−the whole question']];
+    const DRAFT = 'examtwin.onboarding';
+    let A = null, WSTEP = '', WFIRST = false, AI_KNOWN = false, WMADE = null, RETURN = '';
+    const W = () => $('wizard');
+    function suggestCode(name) {
+        const SMALL = new Set(['AND', 'OF', 'TO', 'THE', 'FOR', 'IN', 'ON', 'A', 'AN', 'E', 'DE', 'DA', 'DO', 'DI', 'DEL', 'LA', 'LE', 'DER', 'UND', 'Y', 'ET']);
+        const w = name.normalize('NFD').replace(/[^A-Za-z0-9 ]/g, '').toUpperCase().split(/\s+/).filter(Boolean);
+        const big = w.filter(x => !SMALL.has(x));
+        const base = big.length >= 2 ? big.map(x => x[0]).join('').slice(0, 4) : ((big[0] || w.join('')) + 'XX').slice(0, 3);
+        let c = base, n = 2;
+        while (SUBJECTS.some(s => s.code === c)) c = base + n++;
+        return c;
+    }
+    const closedTypes = () => A.types.some(t => t !== 'open');
+    const wq = (title, help, body) => `<h2>${title}</h2>${help ? `<p class="muted">${help}</p>` : ''}${body}`;
+    const winp = (k, type, ph, extra = '') => `<input class="short" type="${type}" data-a="${k}" value="${esc(A[k])}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" ${extra}>`;
+    const scaleText = sc => !sc ? '—' : `${sc.country ? sc.country + ': ' : ''}${sc.bands ? sc.bands.map(b => b.label).join(' / ') : `${sc.min || 0}–${sc.max}`}, pass ${sc.bands ? bandOf(sc, sc.pass) : sc.pass}`;
+    const partText = p => `${p.name}: ${p.count} × ${p.types.map(t => TYPE_NAMES[t].toLowerCase()).join(' / ')}, ${p.points} pts${+p.penalty ? `, ${PENALTIES.find(x => x[0] === +p.penalty)?.[1] || ''} per wrong answer` : ''}`;
+    const STEPS = [
+        { id: 'welcome', show: () => WFIRST, ok: () => '',
+          html: () => wq('Welcome to examtwin', '', `<p>A few questions about your exam, one at a time (about 3 minutes). examtwin then creates your subject, and your AI builds the question bank from your course files.</p>` +
+              (SUBJECTS.some(s => s.code === 'DEMO') ? `<p><a href="#" data-demo>Try the demo first</a> <span class="muted">(come back any time with "+ New subject…" in the subject list)</span></p>` : '')) },
+        { id: 'ai', show: () => !AI_KNOWN, ok: () => A.ai ? '' : 'Pick one.',
+          html: () => wq('Which AI do you use?', 'examtwin never talks to the AI itself: this only decides the instructions at the end.',
+              Object.entries(AIS).map(([k, [n, d]]) => `<label class="mode"><input type="radio" name="wai" data-a="ai" value="${k}" ${A.ai === k ? 'checked' : ''}> <strong>${n}</strong><small>${d}</small></label>`).join('')) },
+        { id: 'name', ok: () => A.name.trim() ? '' : 'Type the subject name.',
+          html: () => wq('What subject is the exam for?', 'The name your course uses.', winp('name', 'text', 'e.g. Cybersecurity')) },
+        { id: 'field', ok: () => A.field.trim() ? '' : 'Type your field of study.',
+          html: () => wq('What is your field of study?', 'So your AI keeps the right context (a law student gets law examples, not medical ones).', winp('field', 'text', 'e.g. Computer Engineering, Law, Medicine')) },
+        { id: 'teacher', ok: () => '',
+          html: () => wq('Who is the teacher?', 'Optional.', winp('teacher', 'text', 'e.g. Prof. Rossi')) },
+        { id: 'code', enter: () => { if (!A.code || A.code === A.codeAuto) A.code = A.codeAuto = suggestCode(A.name); },
+          ok: () => !/^[A-Z0-9]{2,8}$/.test(A.code) ? '2–8 capital letters or digits.' : SUBJECTS.some(s => s.code === A.code) ? `${A.code} is already used.` : '',
+          html: () => wq('A short code for this subject', `It starts every exam ID (like ${esc(A.code || 'CYB')}-7K2QX) and names the folder. 2–8 capital letters or digits.`, winp('code', 'text', 'e.g. CYB', 'maxlength="8" style="text-transform:uppercase"')) },
+        { id: 'date', ok: () => '',
+          html: () => wq('When is the exam?', 'Optional: Progress then counts the days.', winp('date', 'date', 'Exam date')) },
+        { id: 'minutes', ok: () => /^\d+$/.test(String(A.minutes).trim()) ? '' : 'Whole minutes (0 = no time limit).',
+          html: () => wq('How long is the exam?', 'In minutes. 0 if there is no time limit.', winp('minutes', 'number', 'e.g. 120', 'min="0" step="1"')) },
+        { id: 'language', ok: () => A.language.trim() ? '' : 'Type the exam language.',
+          html: () => wq('In which language is the exam?', 'Questions and corrections are written in it.', winp('language', 'text', 'e.g. English')) },
+        { id: 'scale', ok: () => !A.scale ? 'Pick your country.' : scaleError(A.scale) ? 'Fix the scale.' : '',
+          html: () => wq('How is the exam graded?', 'Pick your country to fill in the usual scale, then correct it if your course grades differently.', '<div id="wScale"></div>'),
+          mount: () => scaleEditor($('wScale'), A.scale, sc => { A.scale = sc; wSave(); wNav(); }) },
+        { id: 'types', ok: () => A.types.length ? '' : 'Tick at least one.',
+          html: () => wq('What kinds of questions are in the exam?', 'Tick every kind that appears.',
+              Object.entries(TYPE_NAMES).map(([t, n]) => `<label class="mode"><input type="checkbox" data-a="types" value="${t}" ${A.types.includes(t) ? 'checked' : ''}> <strong>${n}</strong></label>`).join('')) },
+        { id: 'parts',
+          enter: () => {   // keep only the kinds ticked on the previous screen; start with one part per kind
+              A.parts.forEach(p => p.types = p.types.filter(t => A.types.includes(t)));
+              A.parts = A.parts.filter(p => p.types.length);
+              if (!A.parts.length) A.parts = A.types.map(t => ({ name: TYPE_NAMES[t], types: [t], count: '', points: '', penalty: 0 }));
+          },
+          ok: () => !A.parts.length ? 'Add a part.' : A.parts.some(p => !p.name.trim()) ? 'Every part needs a name.'
+              : A.parts.some(p => !p.types.length) ? 'Tick at least one kind per part.' : A.parts.some(p => !/^\d+$/.test(String(p.count).trim()) || +p.count < 1) ? 'Questions: a whole number, at least 1.'
+              : A.parts.some(p => !(+p.points > 0)) ? 'Points must be above 0.' : '',
+          html: () => {
+              const pen = closedTypes();
+              return wq('What are the parts of the exam?', `One row per part, as on the real exam paper. Points = the whole part.${pen ? ' Penalty = what each wrong answer costs.' : ''}`,
+                  `<table class="lec stack"><thead><tr><th>Name</th><th>Kinds of questions</th><th>Questions</th><th>Points</th>${pen ? '<th>Penalty</th>' : ''}<th></th></tr></thead><tbody>` +
+                  A.parts.map((p, i) => `<tr data-p="${i}"><td class="wide" data-label="Name"><input type="text" data-pf="name" value="${esc(p.name)}" aria-label="Part name"></td>
+                      <td class="wide" data-label="Kinds of questions">${A.types.map(t => `<label style="display:block;white-space:nowrap"><input type="checkbox" data-pf="types" value="${t}" ${p.types.includes(t) ? 'checked' : ''}> ${TYPE_NAMES[t]}</label>`).join('')}</td>
+                      <td data-label="Questions"><input type="number" data-pf="count" min="1" step="1" value="${esc(p.count)}" aria-label="Number of questions"></td>
+                      <td data-label="Points"><input type="number" data-pf="points" min="0" step="any" value="${esc(p.points)}" aria-label="Points"></td>
+                      ${pen ? `<td data-label="Penalty">${p.types.some(t => t !== 'open') ? `<select data-pf="penalty" aria-label="Penalty">${PENALTIES.map(([v, l]) => `<option value="${v}" ${+p.penalty === v ? 'selected' : ''}>${l}</option>`).join('')}</select>` : '—'}</td>` : ''}
+                      <td>${A.parts.length > 1 ? `<button class="btn btn-danger btn-small" data-delpart="${i}" aria-label="Remove part">✕</button>` : ''}</td></tr>`).join('') +
+                  `</tbody></table><button class="btn btn-secondary btn-small" data-addpart>+ Add part</button> <span class="muted" id="wTotal"></span>`);
+          } },
+        { id: 'mcq', show: () => !A.types.length || A.types.includes('mcq'), ok: () => A.scoring ? '' : 'Pick one.',
+          html: () => wq('How are multiple-choice questions scored?', 'When a question has several correct options.',
+              [['partial', 'Partial credit', 'each correct option marked earns its share'], ['all', 'All-or-nothing', 'points only if every option is exactly right']]
+                  .map(([v, n, d]) => `<label class="mode"><input type="radio" name="wscoring" data-a="scoring" value="${v}" ${A.scoring === v ? 'checked' : ''}> <strong>${n}</strong><small>${d}</small></label>`).join('')) },
+        { id: 'summary', ok: () => '',
+          html: () => {
+              const vis = new Set(wSteps().map(s => s.id));
+              const rows = [['ai', 'Your AI', AIS[A.ai]?.[0]], ['name', 'Subject', A.name], ['field', 'Field of study', A.field], ['teacher', 'Teacher', A.teacher || '—'],
+                  ['code', 'Code', A.code], ['date', 'Exam date', A.date || '—'], ['minutes', 'Length', +A.minutes ? `${+A.minutes} minutes` : 'no time limit'],
+                  ['language', 'Language', A.language], ['scale', 'Grading', scaleText(A.scale)], ['types', 'Kinds of questions', A.types.map(t => TYPE_NAMES[t]).join(', ')],
+                  ['parts', 'Parts', A.parts.map(partText).join('\n')], ['mcq', 'Multiple choice', A.scoring === 'all' ? 'all-or-nothing' : 'partial credit']].filter(r => vis.has(r[0]));
+              return wq('Check your answers', 'Click Edit to change one. You can also change everything later in the Settings tab.',
+                  `<table class="lec">${rows.map(([id, l, v]) => `<tr><th>${l}</th><td style="white-space:pre-line">${esc(v || '—')}</td><td><button class="btn btn-secondary btn-small" data-goto="${id}">Edit</button></td></tr>`).join('')}</table>`);
+          } }
+    ];
+    const wSteps = () => STEPS.filter(s => !s.show || s.show());
+    const wSave = () => { if (WSTEP !== 'welcome') store.set(DRAFT, { step: WSTEP, A }); };
+    function wizard(first, resume) {
+        WFIRST = first; AI_KNOWN = !!localStorage.getItem('examtwin.ai'); RETURN = '';
+        ['startScreen', 'attemptScreen', 'panel', 'loadError', 'examIdBadge'].forEach(id => $(id).classList.add('hidden'));
+        $('subjName').textContent = first ? 'examtwin' : 'New subject'; $('subjLine').textContent = ''; $('subjExam').textContent = '';
+        $('subjPick').closest('p').classList.add('hidden');
+        W().classList.remove('hidden');
+        const fresh = () => {
+            A = { ai: localStorage.getItem('examtwin.ai') || '', name: '', field: '', teacher: '', code: '', date: '', minutes: '', language: 'English',
+                  scale: null, types: [], parts: [], scoring: 'partial' };
+            WSTEP = wSteps()[0].id; wDraw();
+        };
+        const draft = store.get(DRAFT, null);
+        if (!draft || !draft.A) return fresh();
+        const cont = () => { A = draft.A; WSTEP = draft.step; wDraw(); };
+        if (resume) return cont();
+        W().innerHTML = `<div class="card wiz"><h2>Continue where you left off?</h2><p class="muted">You started setting up ${esc(draft.A.name || 'a subject')}.</p>
+            <div class="row"><button class="btn btn-primary" id="wCont">Continue</button><button class="btn btn-secondary" id="wFresh">Start over</button></div>
+            ${first && SUBJECTS.some(s => s.code === 'DEMO') ? '<p><a href="#" data-demo>Try the demo first</a></p>' : ''}</div>`;
+        $('wCont').onclick = cont;
+        $('wFresh').onclick = () => { store.del(DRAFT); fresh(); };
+    }
+    function wDraw() {
+        const vis = wSteps();
+        let i = vis.findIndex(s => s.id === WSTEP);
+        if (i < 0) { i = 0; WSTEP = vis[0].id; }
+        const s = vis[i];
+        W().innerHTML = `<div class="card wiz">
+            <div class="muted">Step ${i + 1} of ${vis.length}</div>
+            <div class="wiz-bar" role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="${vis.length}" aria-valuenow="${i + 1}"><i style="width:${(i + 1) / vis.length * 100}%"></i></div>
+            ${s.html()}
+            <div class="wiz-nav"><span>${i ? '<button class="btn btn-secondary" data-back>Back</button>' : ''}
+                ${WFIRST ? '' : '<button class="btn btn-secondary" data-cancel>Cancel</button>'}</span>
+                <span><span class="muted" id="wHint" aria-live="polite"></span> <button class="btn btn-primary" id="wNext" data-next>${s.id === 'summary' ? 'Finish' : RETURN && s.id !== 'types' ? 'Back to summary' : 'Next'}</button></span></div></div>`;
+        if (s.mount) s.mount();
+        wNav(); wSave();
+        const f = W().querySelector('.wiz input, .wiz select');
+        if (f) f.focus();
+    }
+    function wNav() {
+        const s = wSteps().find(x => x.id === WSTEP), e = s ? s.ok() : '';
+        if ($('wNext')) { $('wNext').disabled = !!e; $('wHint').textContent = e; }
+        if ($('wTotal')) $('wTotal').textContent = `Total: ${A.parts.reduce((n, p) => n + (+p.count || 0), 0)} questions · ${fmt(A.parts.reduce((n, p) => n + (+p.points || 0), 0))} points`;
+    }
+    function wRead() {
+        W().querySelectorAll('[data-a]').forEach(el => {
+            const k = el.dataset.a;
+            if (el.type === 'radio') { if (el.checked) A[k] = el.value; }
+            else if (el.type !== 'checkbox') A[k] = k === 'code' ? el.value.toUpperCase().trim() : el.value;
+        });
+        const boxes = W().querySelectorAll('input[type=checkbox][data-a=types]');
+        if (boxes.length) A.types = [...boxes].filter(b => b.checked).map(b => b.value);
+        W().querySelectorAll('tr[data-p]').forEach(tr => {
+            const p = A.parts[+tr.dataset.p];
+            tr.querySelectorAll('[data-pf]').forEach(el => { if (el.dataset.pf !== 'types') p[el.dataset.pf] = el.value; });
+            p.types = [...tr.querySelectorAll('[data-pf=types]:checked')].map(b => b.value);
+        });
+    }
+    function wGo(d) {
+        wRead();
+        const vis = wSteps(), i = vis.findIndex(s => s.id === WSTEP);
+        if (d > 0 && vis[i].ok()) return;
+        if (d > 0 && WSTEP === 'summary') return wFinish();
+        if (d < 0) RETURN = '';
+        // after an Edit from the summary, go straight back (a change of kinds still passes through the parts screen)
+        const next = d > 0 && RETURN && WSTEP !== 'types' ? vis.find(s => s.id === 'summary') : vis[Math.max(0, Math.min(vis.length - 1, i + d))];
+        if (next.id === 'summary') RETURN = '';
+        WSTEP = next.id;
+        if (next.enter) next.enter();
+        wDraw(); window.scrollTo({ top: 0 });
+    }
+    function wSubject() {
+        return { code: A.code, name: A.name.trim(), teacher: A.teacher.trim(), language: A.language.trim(),
+            exam: { date: A.date || '', minutes: parseInt(A.minutes) || 0, scale: cleanScale(A.scale),
+                sections: A.parts.map((p, i) => ({ id: String.fromCharCode(65 + i), name: p.name.trim(), types: p.types, count: parseInt(p.count), points: +p.points,
+                    ...(p.types.includes('mcq') ? { scoring: A.scoring } : {}), ...(+p.penalty > 0 && p.types.some(t => t !== 'open') ? { penalty: +p.penalty } : {}) })) },
+            units: [{ id: 'U1', name: 'To be split', weight: 1, sources: [] }] };
+    }
+    async function wFinish() {
+        const subject = wSubject(), answers = { createdAt: new Date().toISOString(), aiName: AIS[A.ai][0], ...A, scale: subject.exam.scale };
+        $('wNext').disabled = true; $('wHint').textContent = 'Creating…';
+        try { await post('api/new-subject', { subject, answers }); }
+        catch (e) { $('wHint').textContent = '⚠️ Not created: ' + e.message; $('wNext').disabled = false; return; }
+        localStorage.setItem('examtwin.ai', A.ai); store.del(DRAFT);
+        WMADE = { subject, answers }; wDone();
+    }
+    function wDone() {
+        const c = esc(A.code), cli = { claude: 'claude', codex: 'codex', gemini: 'gemini' }[A.ai], say = `say: <b>set up ${c}</b>`;
+        const how = cli ? `Open a terminal in the examtwin folder, run <code>${cli}</code>, then ${say}`
+            : A.ai === 'chat' ? `Click <b>Copy</b>, paste it into your AI chat and attach your course files. <button class="btn btn-secondary btn-small" data-copy>Copy</button> <span class="muted" id="wCopyMsg"></span>`
+            : `Open the examtwin folder in your AI, then ${say}`;
+        W().innerHTML = `<div class="card wiz"><h2>${esc(A.name)} (${c}) is created</h2>
+            <p>Two steps left:</p>
+            <ol class="wiz-done">
+              <li><b>Put your course files in the folder.</b> <button class="btn btn-secondary btn-small" data-open>Open the folder</button> <span class="muted" id="wOpenMsg"></span><br>
+                <code>course/</code>: slides, notes, book chapters<br>
+                <code>past-exams/</code>: past exams and the teacher's model answers (the AI learns the teacher's style from them)</li>
+              <li><b>Let your AI build the subject.</b> ${how}<br>
+                <span class="muted">It converts your files, splits the course into units and lists every concept. Then ask it to <b>write questions</b> and reload this page.</span></li>
+            </ol>
+            <p class="muted"><label>Using another AI? <select data-ai>${Object.entries(AIS).map(([k, [n]]) => `<option value="${k}" ${k === A.ai ? 'selected' : ''}>${n}</option>`).join('')}</select></label></p>
+            <button class="btn btn-primary" data-app>Go to the app</button></div>`;
+    }
+    async function wCopy() {
+        const [agents, setup] = await Promise.all(['AGENTS.md', 'prompts/set-up.md'].map(p => fetch(p, { cache: 'no-store' }).then(r => r.text())));
+        const c = A.code, t = `I use examtwin, an offline exam trainer. You cannot open my folder: I attach my course files here. For every file you would write, give me its path and its full content so I can save it.\n\n` +
+            `===== AGENTS.md =====\n${agents}\n\n===== prompts/set-up.md =====\n${setup}\n\n` +
+            `===== subjects/${c}/onboarding.json =====\n${JSON.stringify(WMADE.answers, null, 2)}\n\n===== subjects/${c}/subject.json =====\n${JSON.stringify(WMADE.subject, null, 2)}\n\nset up ${c}`;
+        try { await navigator.clipboard.writeText(t); $('wCopyMsg').textContent = '✓ Copied'; } catch { $('wCopyMsg').textContent = 'Copy failed: your browser blocked the clipboard.'; }
+    }
+    W().addEventListener('input', () => { if (A && !WMADE) { wRead(); wSave(); wNav(); } });
+    W().addEventListener('change', e => {
+        if (e.target.dataset.ai !== undefined) { A.ai = e.target.value; localStorage.setItem('examtwin.ai', A.ai); return wDone(); }
+        if (!A || WMADE) return;
+        wRead(); wSave();
+        if (e.target.dataset.pf === 'types') wDraw(); else wNav();   // a part's kinds decide whether it has a penalty
+    });
+    W().addEventListener('click', async e => {
+        const t = e.target.closest('[data-next],[data-back],[data-cancel],[data-goto],[data-addpart],[data-delpart],[data-demo],[data-open],[data-copy],[data-app]');
+        if (!t) return;
+        const d = t.dataset;
+        if ('next' in d) wGo(1);
+        else if ('back' in d) wGo(-1);
+        else if ('cancel' in d) location.reload();   // the draft stays for next time
+        else if ('goto' in d) { RETURN = 'summary'; WSTEP = d.goto; const g = STEPS.find(x => x.id === d.goto); if (g.enter) g.enter(); wDraw(); }
+        else if ('addpart' in d) { wRead(); A.parts.push({ name: '', types: A.types.slice(0, 1), count: '', points: '', penalty: 0 }); wDraw(); }
+        else if ('delpart' in d) { wRead(); A.parts.splice(+d.delpart, 1); wDraw(); }
+        else if ('demo' in d) { e.preventDefault(); localStorage.setItem('examtwin.tryDemo', '1'); localStorage.setItem('examtwin.subject', 'DEMO'); location.reload(); }
+        else if ('open' in d) { try { await post('api/open-folder', { subject: A.code }); $('wOpenMsg').textContent = '✓ Opened'; } catch { $('wOpenMsg').textContent = `Open it yourself: subjects/${A.code}/material/originals/`; } }
+        else if ('copy' in d) wCopy();
+        else if ('app' in d) { localStorage.setItem('examtwin.subject', A.code); location.reload(); }
+    });
+    W().addEventListener('keydown', e => {   // Enter = Next (not on buttons or links; Finish needs a click)
+        if (e.key !== 'Enter' || !A || WMADE || WSTEP === 'summary' || ['BUTTON', 'TEXTAREA', 'A', 'SELECT'].includes(e.target.tagName)) return;
+        e.preventDefault();
+        if (!$('wNext').disabled) wGo(1);
+    });
 
     // ---------- start-screen selections ----------
     const kind = () => document.querySelector('input[name=kind]:checked').value;
@@ -738,6 +1151,7 @@
     }
     function retake() {
         const id = $('retakeId').value.trim().toUpperCase();
+        if (!id) { alert('Type or pick an exam ID first.'); return; }
         const exam = store.get(K.exams, []).find(e => e.id === id);
         if (!exam) { alert(`No saved exam with ID ${id}. Only the last 50 are kept.`); return; }
         startFrom(exam);
@@ -770,7 +1184,7 @@
         }
         let total = 0, max = 0;
         for (const g of Object.values(secs)) { g.got = Math.max(0, g.got); total += g.got; max += g.max; }
-        return { per, secs, total, max, wrongMarks, totalMarks, grade: max ? total * SCALE.max / max : 0 };
+        return { per, secs, total, max, wrongMarks, totalMarks, grade: max ? LO + total * (SCALE.max - LO) / max : LO };
     }
 
     // ---------- rendering ----------
@@ -827,12 +1241,12 @@
                         <div class="question-text">${n}. ${esc(q.question)}</div>`;
             if (isChoice(q)) {
                 const order = it.order || q.options.map((_, i) => i);
-                html += '<ul class="options">' + order.map((oi, k) => {
+                html += `<ul class="options" role="${isSingle(q) ? 'radiogroup' : 'group'}" aria-label="Question ${n} options">` + order.map((oi, k) => {
                     const marked = it.marks.includes(oi), good = q.correct.includes(oi);
                     let cls = marked ? ' selected' : '';
                     if (st.submitted) cls += marked ? (good ? ' correct' : ' incorrect') : (good ? ' missed' : '');
                     else if (st.solutions && good) cls += ' correct';
-                    return `<li class="option${cls}" data-oi="${oi}"><div class="checkbox"></div><span><span class="letter">${LETTERS[k]})</span>${esc(q.options[oi])}</span></li>`;
+                    return `<li class="option${cls}" data-oi="${oi}" role="${isSingle(q) ? 'radio' : 'checkbox'}" aria-checked="${marked}" tabindex="${evald ? -1 : 0}"${evald ? ' aria-disabled="true"' : ''}><div class="checkbox" aria-hidden="true"></div><span><span class="letter">${LETTERS[k]})</span>${esc(q.options[oi])}</span></li>`;
                 }).join('') + '</ul>';
                 if (evald) html += `<div class="feedback">${esc(q.explanation)}<div class="refs">Refs: ${esc(q.refs.join(' · '))}</div></div>`;
             } else if (q.type === 'short') {
@@ -870,15 +1284,15 @@
         }
         const pending = st.items.filter(it => byId[it.id].type === 'open' && !it.revealed).length;
         const prec = sc.totalMarks ? Math.round(100 * (sc.totalMarks - sc.wrongMarks) / sc.totalMarks) : 100;
-        const headline = `${fmt(sc.grade)} / ${SCALE.max}`;
+        const headline = G(sc.grade);
         $('scoreDisplay').textContent = headline;
         sum.classList.remove('hidden');
-        sum.innerHTML = `<div class="big">${headline} ${sc.grade >= SCALE.pass ? '✅' : '❌'}</div>
-            <div class="scorebar"><div class="fill" style="width:${Math.min(100, sc.grade / SCALE.max * 100)}%"></div><div class="pass" style="left:${SCALE.pass / SCALE.max * 100}%"><span>pass ${SCALE.pass}</span></div></div>
+        sum.innerHTML = `<div class="big">${headline} ${sc.grade >= SCALE.pass ? '<span class="pill ok">Pass</span>' : '<span class="pill bad">Below pass</span>'}</div>
+            <div class="scorebar"><div class="fill" style="width:${pos(sc.grade)}%"></div><div class="pass" style="left:${pos(SCALE.pass)}%"><span>pass ${M(SCALE.pass)}</span></div></div>
             <div>${Object.values(sc.secs).map(g => `${esc(g.name)}: <strong>${fmt(g.got)} / ${fmt(g.max)}</strong>`).join(' · ')} · points ${fmt(sc.total)} / ${fmt(sc.max)}</div>
             ${sc.totalMarks ? `<div>Precision: <strong>${sc.wrongMarks}</strong> wrong mark${sc.wrongMarks === 1 ? '' : 's'} · ${prec}% of your marks were correct</div>` : ''}
             <div>Time: <strong>${hms(st.elapsed || 0)}</strong>${st.timer ? ` of ${hms(EXAM_MS)}${st.elapsed > EXAM_MS ? ` (overtime +${hms(st.elapsed - EXAM_MS)})` : ''}` : ''}</div>
-            ${st.exam.kind === 'exam' && 'avgBefore' in st ? (pr => `<div style="margin-top:6px">Progress: average ${st.avgBefore === null ? '–' : fmt(st.avgBefore)} → <strong>${fmt(pr.mean)}</strong> / ${SCALE.max} (${pr.state}). See the Progress tab.</div>`)(progress()) : ''}
+            ${st.exam.kind === 'exam' && 'avgBefore' in st ? (pr => `<div style="margin-top:6px">Progress: average ${st.avgBefore === null ? '–' : M(st.avgBefore)} → <strong>${G(pr.mean)}</strong> (${pr.state}). See the Progress tab.</div>`)(progress()) : ''}
             ${pending ? `<div style="color:#b06000;margin-top:6px">${pending} open question${pending === 1 ? '' : 's'} not revealed yet: press Reveal and tick the key points to score them.</div>` : ''}`;
     }
 
@@ -890,14 +1304,17 @@
         if (opt && !st.submitted && !st.solutions) {
             const oi = +opt.dataset.oi;
             it.marks = it.marks.includes(oi) ? it.marks.filter(x => x !== oi) : isSingle(q) ? [oi] : [...it.marks, oi];
-            qd.querySelectorAll('.option').forEach(o => o.classList.toggle('selected', it.marks.includes(+o.dataset.oi)));
+            qd.querySelectorAll('.option').forEach(o => { const on = it.marks.includes(+o.dataset.oi); o.classList.toggle('selected', on); o.setAttribute('aria-checked', on); });
             save(); return;
         }
         if (e.target.classList.contains('reveal')) {
             it.revealed = true;
             if (it.text.trim()) setMistake(it.id, true);   // stays a mistake until every key point is ticked
-            save(); render();
+            save(); render(); focusKp(it.id, 0);
         }
+    });
+    $('questions').addEventListener('keydown', e => {   // Space / Enter tick an option, like a native checkbox
+        if ((e.key === ' ' || e.key === 'Enter') && e.target.classList.contains('option')) { e.preventDefault(); e.target.click(); }
     });
     $('questions').addEventListener('input', e => {
         if (e.target.tagName !== 'TEXTAREA' && !e.target.classList.contains('short')) return;
@@ -913,8 +1330,10 @@
         it.ticks[+e.target.dataset.kp] = e.target.checked;
         if (it.text.trim()) setMistake(it.id, !it.ticks.every(Boolean));
         save();
-        if (st.submitted) render();
+        if (st.submitted) { render(); focusKp(it.id, +e.target.dataset.kp); }
     });
+    // render() rebuilds the list: put keyboard focus back on the key point the student was on
+    const focusKp = (id, k) => { const el = $('questions').querySelector(`.question[data-id="${CSS.escape(id)}"] input[data-kp="${k}"]`); if (el) el.focus(); };
 
     // ---------- panel buttons ----------
     $('submitBtn').addEventListener('click', () => {
@@ -966,7 +1385,7 @@
                        ['attempts', `attempt_${st.exam.id}_${stamp(new Date(st.started)).file}.md`, writeup()]];
         try {
             for (const [sub, name, text] of files) await post('api/save', { subject: CODE, sub, name, text });
-            return `💾 Saved ${files.map(f => `<code>${esc(f[1])}</code>`).join(' and ')} in <code>subjects/${esc(CODE)}/write_up/</code>. To get your written answers graded, tell your AI: <b>did a new exam</b>.`;
+            return `Saved ${files.map(f => `<code>${esc(f[1])}</code>`).join(' and ')} in <code>subjects/${esc(CODE)}/write_up/</code>. To get your written answers graded, tell your AI: <b>did a new exam</b>.`;
         } catch { return null; }
     }
     async function finish() {
@@ -982,7 +1401,7 @@
     const noticeLine = () => [st.exam.warning, ...(st.exam.notices || [])].filter(Boolean).join(' · ') || 'none';
     const pointsLine = sc => {
         const op = st.items.filter(it => byId[it.id].type === 'open').reduce((a, it) => a + sc.per[it.id].max, 0);
-        return `Points: ${fmt(sc.total)}/${fmt(sc.max)} (open questions are worth ${fmt(op)} of them) · Grade: ${fmt(sc.grade)}/${SCALE.max} (pass ${SCALE.pass})`;
+        return `Points: ${fmt(sc.total)}/${fmt(sc.max)} (open questions are worth ${fmt(op)} of them) · Grade: ${G(sc.grade)} (pass ${M(SCALE.pass)})`;
     };
     function errorReport() {
         const sc = score(), s = stamp(), line = '-'.repeat(56) + '\n';
@@ -1051,17 +1470,31 @@
         const saved = store.get(K.inProgress, null);
         const valid = saved && saved.exam && saved.items && saved.items.every(it => byId[it.id]);
         $('resumeBox').classList.toggle('hidden', !valid);
-        if (valid) $('resumeInfo').textContent = `${saved.exam.id} · ${modeLabel(saved.exam)} · ${saved.items.length} questions · started ${new Date(saved.started).toLocaleString()}${saved.submitted ? ' · submitted' : ''}`;
+        if (valid) {
+            const done = !!saved.finished;
+            $('resumeTitle').textContent = done ? 'Last exam (saved)' : 'Unfinished exam';
+            $('resumeBtn').textContent = done ? 'View corrections' : 'Resume';
+            $('discardBtn').textContent = done ? 'Close' : 'Discard';
+            $('resumeInfo').textContent = `${saved.exam.id} · ${modeLabel(saved.exam)} · ${saved.items.length} questions · started ${new Date(saved.started).toLocaleString()}${done ? ' · submitted and saved' : saved.submitted ? ' · submitted, not saved yet' : ''}`;
+        }
     }
 
-    function fail(html) { $('loadError').innerHTML = html; $('loadError').classList.remove('hidden'); }
+    async function openFolder(e) {
+        const msg = e.target.parentElement.querySelector('[data-openmsg]');
+        try { await post('api/open-folder', { subject: CODE }); if (msg) msg.textContent = 'Opened: drop your files in, then go back to your AI.'; }
+        catch { if (msg) msg.textContent = `Open it yourself: subjects/${CODE}/material/originals/`; }
+    }
+    function fail(html) {
+        $('loadError').innerHTML = html; $('loadError').classList.remove('hidden');
+        const b = $('loadError').querySelector('[data-openfolder]'); if (b) b.onclick = openFolder;
+    }
 
     function init() {
         const ex = SUBJ.exam;
         $('subjName').textContent = SUBJ.name + (SUBJ.teacher ? ` (${SUBJ.teacher})` : '');
         document.title = `examtwin · ${SUBJ.name}`;
         $('subjLine').textContent = `Exam trainer${ex.date ? ` · exam on ${ex.date}` : ''}`;
-        $('subjExam').textContent = `${UNITS.length} units · ${ex.sections.map(s => `${s.count} ${s.name} (${fmt(s.points)} pts)`).join(' + ')} · Grade /${SCALE.max}, pass ${SCALE.pass}${ex.minutes ? ` · ${ex.minutes} min` : ''}`;
+        $('subjExam').textContent = `${UNITS.length} units · ${ex.sections.map(s => `${s.count} ${s.name} (${fmt(s.points)} pts)`).join(' + ')} · Grade ${SCALE.bands ? SCALE.bands.map(b => b.label).join('/') : `/${SCALE.max}`}, pass ${M(SCALE.pass)}${ex.minutes ? ` · ${ex.minutes} min` : ''}`;
         $('examInfo').textContent = `${ex.sections.map(s => `${s.count} ${s.name}`).join(' + ')}, generated on the spot.`;
         $('timerText').textContent = `${ex.minutes}-minute timer`;
         $('timerLabel').classList.toggle('hidden', !EXAM_MS);
@@ -1078,6 +1511,7 @@
         ['wUnit', 'wExam', 'wQuestion', 'wLow'].forEach(id => $(id).onchange = renderWritten);
         ['cUnit', 'cExam', 'cQuestion', 'cZero'].forEach(id => $(id).onchange = renderClosed);
         ['rType', 'rUnit', 'rExam'].forEach(id => $(id).onchange = renderReviewed);
+        $('rList').addEventListener('click', e => { const b = e.target.closest('[data-unreview]'); if (b) undoReviewed(b); });
         ['wList', 'cList'].forEach(id => $(id).addEventListener('change', e => { if (e.target.dataset.review) markReviewed(e.target); }));
         renderWritten(); renderClosed(); renderReviewed();   // fill the counts on the tab labels
         $('retakeBtn').onclick = retake;
@@ -1092,28 +1526,46 @@
                 (r.failureCount ? `\n${r.failureCount} failures:\n` + r.failures.join('\n') : '');
             $('selfTestOut').classList.remove('hidden');
         };
+        const draft = store.get(DRAFT, null);   // a half-finished new subject: offer it back
+        if (draft && draft.A && draft.A.name) {
+            $('draftBox').innerHTML = `You started setting up <b>${esc(draft.A.name)}</b>. <button class="btn btn-primary btn-small" id="draftCont">Continue setup</button>
+                <button class="btn btn-secondary btn-small" id="draftDrop">Discard</button>`;
+            $('draftBox').classList.remove('hidden');
+            $('draftCont').onclick = () => wizard(false, true);
+            $('draftDrop').onclick = () => { if (confirm(`Discard the setup of ${draft.A.name}?`)) { store.del(DRAFT); $('draftBox').classList.add('hidden'); } };
+        }
         $('startScreen').classList.remove('hidden');
         refreshStart();
     }
 
     async function boot() {
-        if (location.protocol === 'file:') return fail('<strong>Open examtwin through its server.</strong> In a terminal in the examtwin folder run <code>python serve.py</code>, then open <a href="http://127.0.0.1:8770">http://127.0.0.1:8770</a>.');
+        if (location.protocol === 'file:') return fail('<strong>Open examtwin through its server.</strong> In a terminal in the examtwin folder run <code>python serve.py</code>, then open the address it prints (<a href="http://127.0.0.1:8770">http://127.0.0.1:8770</a> by default).');
         SUBJECTS = await getJSON('api/subjects', null);
         if (!SUBJECTS) return fail('<strong>The examtwin server is not answering.</strong> Run <code>python serve.py</code> in the examtwin folder and reload.');
-        if (!SUBJECTS.length) return fail('<strong>No subjects yet.</strong> Open your AI (Claude Code, Codex, Gemini CLI…) in the examtwin folder and say: <b>new subject</b>.');
+        // first run: no subject of your own yet (only the demo, or nothing), unless the student chose to try the demo first
+        if (!SUBJECTS.length || (SUBJECTS.every(s => s.code === 'DEMO') && !localStorage.getItem('examtwin.tryDemo'))) return wizard(true);
         const want = localStorage.getItem('examtwin.subject');
         CODE = (SUBJECTS.find(s => s.code === want) || SUBJECTS[0]).code;
-        $('subjPick').innerHTML = SUBJECTS.map(s => `<option value="${esc(s.code)}" ${s.code === CODE ? 'selected' : ''}>${esc(s.code)} · ${esc(s.name)}</option>`).join('');
-        $('subjPick').onchange = () => { localStorage.setItem('examtwin.subject', $('subjPick').value); location.reload(); };
+        $('subjPick').innerHTML = SUBJECTS.map(s => `<option value="${esc(s.code)}" ${s.code === CODE ? 'selected' : ''}>${esc(s.code)} · ${esc(s.name)}</option>`).join('') +
+            '<option value="">+ New subject…</option>';
+        $('subjPick').onchange = () => {
+            if (!$('subjPick').value) { $('subjPick').value = CODE; return wizard(false); }
+            localStorage.setItem('examtwin.subject', $('subjPick').value); location.reload();
+        };
         BASE = `subjects/${CODE}/`;
         SUBJ = await getJSON(BASE + 'subject.json', null);
         if (!SUBJ || !SUBJ.exam || !SUBJ.units) return fail(`<strong>subjects/${esc(CODE)}/subject.json is missing or broken.</strong> Run <code>python build.py ${esc(CODE)}</code> to see what is wrong.`);
         BANK = await getJSON(BASE + 'questions.json', []);
-        if (!BANK.length) return fail(`<strong>No questions for ${esc(SUBJ.name)} yet.</strong> Ask your AI to <b>write questions</b>, then run <code>python build.py ${esc(CODE)}</code> and reload.`);
+        if (!BANK.length) return fail(SUBJ.units.length === 1 && SUBJ.units[0].name === 'To be split'
+            ? `<strong>${esc(SUBJ.name)} is created, but not built yet.</strong> Put your files in <code>subjects/${esc(CODE)}/material/originals/</code> (<code>course/</code> and <code>past-exams/</code>), then tell your AI: <b>set up ${esc(CODE)}</b>.
+               <p><button class="btn btn-secondary btn-small" data-openfolder>Open the folder</button> <span class="muted" data-openmsg></span></p>`
+            : `<strong>No questions for ${esc(SUBJ.name)} yet.</strong> Ask your AI to <b>write questions</b>, then run <code>python build.py ${esc(CODE)}</code> and reload.`);
         // true/false questions become two-option single-answer questions, so they share the MCQ code
         for (const q of BANK) if (q.type === 'tf') { q.options = ['True', 'False']; q.correct = [q.answer ? 0 : 1]; }
         byId = Object.fromEntries(BANK.map(q => [q.id, q]));
-        SCALE = SUBJ.exam.scale;
+        const raw = SUBJ.exam.scale;   // bands: the app works in % of points (0–100) and shows the band's label
+        SCALE = raw.bands ? { ...raw, min: 0, max: 100, bands: [...raw.bands].sort((a, b) => b.min - a.min) } : raw;
+        LO = SCALE.min || 0;
         SEC = Object.fromEntries(SUBJ.exam.sections.map(s => [s.id, s]));
         UNITS = SUBJ.units.map(u => ({ weight: 1, ...u }));
         READY = SCALE.ready ?? SCALE.pass + (SCALE.max - SCALE.pass) / 4;

@@ -10,15 +10,17 @@ examtwin turns your course material into an exam trainer that copies your real e
 |---|---|---|
 | A browser | runs the app | Chrome, Edge, Firefox, Safari, or the browser inside VS Code |
 | Python 3.10 or newer | runs `serve.py`, `build.py`, `convert.py` | `python --version` |
-| MarkItDown | converts PDF / PowerPoint / Word to Markdown | `pip install "markitdown[all]"` |
+| MarkItDown | converts PDF / PowerPoint / Word to Markdown (not needed for `.md` / `.txt` files) | `pip install "markitdown[all]"` |
 | An AI that can read and write files in a folder | builds the bank, grades your answers | Claude Code (`claude`), Codex CLI (`codex`), Gemini CLI (`gemini`), or a chat where you paste files |
 | Your course files | the source of every question | slides, notes, book chapters, past exams |
 
 ## 1. Start the app
 
-1. Open a terminal in the examtwin folder.
-2. Run `python serve.py` and leave it running.
-3. Open **http://127.0.0.1:8770** in your browser.
+Double-click **`start-examtwin.bat`** (Windows) or **`start-examtwin.command`** (Mac; the first time, right-click → Open). It starts the server and opens the page in your browser. Keep its window open while you use examtwin; close it to stop.
+
+Without the double-click: open a terminal in the examtwin folder, run `python serve.py`, and open the address it prints (**http://127.0.0.1:8770** by default). If that port is busy, run `python serve.py 8771` (any free port).
+
+You never need a code editor: everything you read or change (reviews, concept lists, settings, prompts, your files' folder) is on the page. The only typing outside the browser is talking to your AI.
 
 The server only answers on your own computer. It is what lets the page save files (your attempts, reviewed ticks, settings) straight into the folder. If the page says "not saved", the server is not running.
 
@@ -28,7 +30,9 @@ The demo subject (code `DEMO`) is a small course about examtwin itself. Do one e
 
 ## 3. Create your subject
 
-Open your AI in the examtwin folder (for example run `claude`, `codex` or `gemini` there) and say:
+The first time you open the page (or with **+ New subject…** in the subject list), examtwin asks about your exam, one question per screen: subject, field of study, code, date, length, language, grading scale (pick your country, then adjust), the kinds of questions and the parts of the exam. Press **Finish** and it creates `subjects/<CODE>/`. The last screen opens the folder for your files and tells you what to say to your AI: **set up <CODE>**. That one phrase does steps 4 and 5 below in one go and also writes `SUBJECT.md` (the teacher's style, read from your past exams).
+
+You can also do it in chat: open your AI in the examtwin folder (for example run `claude`, `codex` or `gemini` there) and say:
 
 > **new subject**
 
@@ -59,10 +63,10 @@ It writes `subjects/<CODE>/subject.json` (the settings) and `subjects/<CODE>/SUB
 
 ## 4. Add your material
 
-1. Put every file for the course in `subjects/<CODE>/material/originals/`: slides, PDFs, Word or PowerPoint files, notes, past exams. Sub-folders are fine.
+1. Put every file for the course in `subjects/<CODE>/material/originals/course/` (slides, PDFs, Word or PowerPoint files, notes) and past exams with model answers in `material/originals/past-exams/`. Sub-folders are fine.
 2. Say **"convert"** to your AI. It runs `python convert.py <CODE>`, which writes one Markdown file per original into `material/md/`, then cleans them up (headings, slide numbers, formulas). Scanned PDFs and photos have no text: the AI reads those directly or tells you which ones need OCR.
 
-Past exams go in the same folder. Tell the AI which files are past exams: their questions become `past-exam` questions and teach the AI the teacher's style.
+Everything in `past-exams/` is treated as a past exam: their questions become `past-exam` questions and teach the AI the teacher's style.
 
 The `material/` folder is never put into git: the slides belong to your teacher.
 
@@ -73,7 +77,7 @@ Say **"units and concepts"**. The AI:
 2. gives each unit a **weight** (how many questions it gets in a balanced exam), from the past exams if you have them, otherwise equal;
 3. writes `subjects/<CODE>/concepts/<UNIT>.md`: a numbered list of every testable idea in that unit (definitions, mechanisms, comparisons, formulas, examples), like `- U3-C07 **Chain rule**: …`.
 
-The concept lists are also a ready summary to revise from.
+The concept lists are also a ready summary to revise from: read them on the page in **Progress → Revision sheets**.
 
 ## 6. Write the question bank
 
@@ -82,7 +86,7 @@ Say **"write questions"** (or "write questions for U3"). The AI works one unit a
 2. writes questions into `subjects/<CODE>/question-bank/<UNIT>.json`, each tied to the concepts it tests and to where it comes from in the material;
 3. runs `python build.py <CODE>`, which checks every question and prints, per unit, how many questions there are against the **minimum** (enough for 8 different exams) and which **concepts have no question yet**.
 
-A unit is **done** when it is above its minimum and every concept has at least one question (exhausted). Say **"continue"** to go on with the next unit. You can stop at any time and continue later, even with another AI.
+A unit is **done** when it is above its minimum and every concept has at least one question (exhausted). The minimum is enough for 8 different exams, but never more than about 2 questions per concept, so a short course reaches it from its own material without padding. Say **"continue"** to go on with the next unit. You can stop at any time and continue later, even with another AI.
 
 ## 7. Take exams
 
@@ -97,7 +101,7 @@ Closed questions are graded instantly when you press **Submit & Evaluate**. Open
 
 Tell your AI: **"did a new exam"**. It finds the newest attempt and, using the teacher's style in `SUBJECT.md`:
 - grades every open answer /10 (right, missing, wrong and why, model answer);
-- writes a review file in `write_up/reviews/`;
+- writes a review file in `write_up/reviews/` (read it on the page in **Progress → Graded exams**);
 - updates `write_up/grades.json` (Progress), `write_up/written.json` (Written answers tab) and `write_up/closed.json` (an explanation for every closed-question slip);
 - tells you your grade, the trend, the main causes of lost points, and gives you one rewrite task.
 
@@ -110,11 +114,11 @@ Reload the page to see it.
 - **Closed questions**: every slip on a closed question with all options colour-coded and the AI's explanation.
 - Tick **Reviewed** on an answer once you have understood it: it moves to the **Reviewed** tab. The counters show how many are still to review.
 
-Reviewed ticks are one-way on the page. To undo one, delete its entry from `subjects/<CODE>/write_up/reviewed.json` and reload.
+Changed your mind? Every answer in the **Reviewed** tab has an **Undo** button that moves it back to its list.
 
 ## 10. Every other day
 
-1. `python serve.py`, open the page.
+1. Double-click `start-examtwin` (or `python serve.py`), open the page.
 2. Do an exam simulation (or practise your weakest unit).
 3. Tell your AI "did a new exam".
 4. Go through Written answers and Closed questions, tick what you understood.
@@ -125,6 +129,7 @@ Say **"status"** any time to see what is done and what to do next.
 
 | Say | The AI follows |
 |---|---|
+| set up <CODE> | `prompts/set-up.md` |
 | new subject | `prompts/new-subject.md` |
 | convert | `prompts/convert.md` |
 | units and concepts | `prompts/units-and-concepts.md` |

@@ -8,7 +8,8 @@ Every file the AI writes, with an example. `python build.py <CODE>` checks `subj
 subjects/<CODE>/
   subject.json            settings: name, exam format, grading, units          (AI + Settings tab)
   SUBJECT.md              teacher style, scope, unconfirmed answers               (AI + Settings tab)
-  material/originals/     the student's files, any format                         (student; never in git)
+  onboarding.json         the setup wizard's answers (field of study, exam format) (the page; read by "set up")
+  material/originals/     the student's files, any format: course/ and past-exams/ (student; never in git)
   material/md/            the same files as Markdown                              (convert.py + AI clean-up)
   concepts/<UNIT>.md      numbered concept list per unit                          (AI)
   question-bank/<UNIT>.json  questions per unit                                   (AI)
@@ -52,7 +53,7 @@ subjects/<CODE>/
 | `code` | 2–8 capital letters/digits, equal to the folder name; prefix of every exam ID (`PHY-7K2QX`) |
 | `exam.date` | `YYYY-MM-DD`, optional; Progress counts the days |
 | `exam.minutes` | duration of the real exam; 0 = no countdown |
-| `exam.scale` | `max` grade, `pass` mark, optional `ready` (default: pass + a quarter of the gap to max) |
+| `exam.scale` | **number scale**: `max` grade, `pass` mark, optional `min` (lowest grade, default 0; e.g. 1 for Switzerland 1–6), optional `ready` (default: pass + a quarter of the gap to max). grade = min + % of points × (max − min).<br>**Grade bands** (letters, Germany 1.0–5.0, UK classes…): `{ "bands": [{ "label": "A", "min": 90 }, …, { "label": "F", "min": 0 }], "pass": 60, "ready": 75 }`: the grade is the label of the highest band whose `min` % of points is reached; `pass` and `ready` are percentages; one band must start at 0. Optional `country` = the preset it came from |
 | `sections[].types` | question types this section draws: `mcq`, `tf`, `short`, `open` |
 | `sections[].count` / `points` | questions in the section and points for the whole section (each question = points ÷ count) |
 | `sections[].scoring` | multiple choice: `partial` (each correct mark earns its share) or `all` (all-or-nothing). Default `partial` |
@@ -157,7 +158,7 @@ Per type:
 ```
 
 `grades` = each open answer /10. `grade` = the exam's grade on the subject's scale with those grades (only used when the browser has no record of the exam):
-`grade = (closed points scored + Σ score/10 × that question's points) ÷ points possible × scale max` (the attempt file gives each open question's points and the totals).
+`grade = min + (closed points scored + Σ score/10 × that question's points) ÷ points possible × (max − min)`; with grade bands, `grade` is that fraction as a percentage (0–100) (the attempt file gives each open question's points and the totals).
 `{ "exam": …, "drop": true }` leaves a test run out of Progress and the review tabs.
 
 ## write_up/written.json (Written answers tab)
@@ -189,4 +190,4 @@ Text in `missing`, `wrong`, `model` and `why` may use `**bold**`, `- ` bullets a
 
 ## write_up/reviewed.json
 
-Written by the page. `[{ "key": "<EXAMID>|<question id>", "at": "<ISO time>" }]`. Delete an entry to un-review an answer.
+Written by the page. `[{ "key": "<EXAMID>|<question id>", "at": "<ISO time>" }]`. The Reviewed tab's Undo button removes an entry.

@@ -17,5 +17,5 @@ Goal: the unit's questions in `subjects/<CODE>/question-bank/<UNIT>.json`, until
    - `topic`: a short name shared by questions on the same idea (exams avoid repeating a topic);
    - ids `<UNIT>-MC-01`, `-TF-`, `-SA-`, `-OP-`, numbered on from the highest existing one.
 5. Work in **batches of about 10 questions**: write, run `python build.py <CODE>`, fix every ERROR, continue.
-6. **Stop the unit** when build.py shows it above its minimum for every section and no uncovered concepts. Then, if the student said "continue" or asked for several units, go on with the next unit in the TO DO list; otherwise stop.
+6. **Stop the unit** when build.py shows it above its minimum for every section and no uncovered concepts. Never pad with near-duplicates: the minimum is already capped by the number of concepts. Then, if the student said "continue" or asked for several units, go on with the next unit in the TO DO list; otherwise stop.
 7. **Reply**: questions added per type, the unit's status from build.py, what is next. Remind the student to reload the page.

@@ -4,7 +4,7 @@
 
 Drop your slides, notes and past exams into a folder. Your AI assistant (Claude Code, Codex, Gemini CLI, or any AI chat) turns them into a question bank tied to the material. A page in your browser then generates mock exams that copy your real exam (sections, points, timer, the spread across lectures), grades the closed questions instantly and tracks how ready you are. After each exam, your AI grades your written answers the way your teacher would and explains every mistake.
 
-No account, no cloud, no server on the internet: a browser, Python, and the AI you already use.
+No account, no cloud, no server on the internet, no code editor: a browser, Python, and the AI you already use.
 
 ## Features
 
@@ -24,20 +24,21 @@ No account, no cloud, no server on the internet: a browser, Python, and the AI y
 ## Setup checklist
 
 1. **Python 3.10+**: check with `python --version` (install from python.org if missing).
-2. **MarkItDown** (converts your files to text): `pip install "markitdown[all]"`
+2. **MarkItDown**, only if your course has PDF, PowerPoint, Word or other non-text files (`.md` and `.txt` work without it): `pip install "markitdown[all]"`
 3. **An AI that works in a folder**, one of:
    - Claude Code: `claude`  ·  Codex CLI: `codex`  ·  Gemini CLI: `gemini`
    - or any AI chat: paste `AGENTS.md` and the prompt you need (Settings → Prompts → Copy).
-4. **Start examtwin**: in a terminal in this folder run `python serve.py` (leave it running) and open **http://127.0.0.1:8770**.
-5. **Try the demo subject**: take one exam simulation and look at every tab. It is a small course about examtwin itself, deliberately below the minimum bank size so you also see build.py's to-do list.
-6. **Open your AI in this folder** and say the phrases below, in order.
+4. **Start examtwin**: double-click **`start-examtwin.bat`** (Windows) or **`start-examtwin.command`** (Mac). It starts the local server and opens the page; keep its window open while you use examtwin. (Or in a terminal: `python serve.py`, then open **http://127.0.0.1:8770**; `python serve.py 8771` uses another port.)
+5. **Answer the setup questions** the page shows on first start (one per screen: subject, field, exam format, grading). Or click **Try the demo first**: a small course about examtwin itself; come back with **+ New subject…** in the subject list.
+6. **Put your files** in the folder the last screen opens (`course/` and `past-exams/`), open your AI in this folder and say **set up <CODE>**. Then use the phrases below.
 
 ## Talk to your AI with these phrases
 
 | Say | What happens |
 |---|---|
-| **new subject** | it asks about your exam (format, points, grading, date, teacher's style) and creates `subjects/<CODE>/` |
-| *(put your files in `subjects/<CODE>/material/originals/`)* | |
+| **set up <CODE>** | after the page's setup questions: your files are converted, the course is split into units with every testable idea, and the teacher's style is read from the past exams |
+| **new subject** | the chat version of the setup questions: it asks about your exam (format, points, grading, date, teacher's style) and creates `subjects/<CODE>/` |
+| *(put your files in `subjects/<CODE>/material/originals/course/`, past exams in `…/originals/past-exams/`)* | |
 | **convert** | your files become clean Markdown |
 | **units and concepts** | the course is split into units with weights, and every testable idea is listed |
 | **write questions** / **continue** | the question bank is written one unit at a time, until every idea has a question |
@@ -62,9 +63,9 @@ Your course files (`material/`) and your results (`write_up/`) stay on your comp
 
 | Problem | Fix |
 |---|---|
-| The page says "Open examtwin through its server" | you opened `index.html` directly: run `python serve.py` and open http://127.0.0.1:8770 |
+| The page says "Open examtwin through its server" | you opened `index.html` directly: run `python serve.py` and open the address it prints |
 | "Not saved" after Submit | `serve.py` stopped: start it again, then click **Save report + write-up** |
-| "Port 8770 is busy" | examtwin is already running: just open the address |
+| "Port 8770 is busy" | another examtwin or another program uses it. If it is this examtwin, open the address; otherwise run `python serve.py 8771` |
 | "No questions yet" | ask your AI to **write questions**, then reload |
 | A question looks wrong | tell your AI; it fixes the bank and runs `python build.py <CODE>` |
 

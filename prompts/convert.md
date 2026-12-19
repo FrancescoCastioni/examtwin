@@ -11,5 +11,5 @@ Goal: every file in `subjects/<CODE>/material/originals/` has a clean, readable 
    - formulas as readable text or LaTeX (`$E = mc^2$`); describe diagrams in one line `[Diagram: ...]` when the slide depends on them;
    - keep slide numbers as `<!-- slide 12 -->` so questions can point to them;
    - never add facts that are not in the original.
-5. Ask the student which files are **past exams** or **model answers**, and note it at the top of those `.md` files: `<!-- past exam: 2024-01 -->`.
+5. Files under `originals/past-exams/` are past exams or model answers: note it at the top of their `.md` files (`<!-- past exam: 2024-01 -->`). Ask the student only about other files that look like exams.
 6. **Reply**: how many files are converted and cleaned, which ones need attention, and: "Next, say **units and concepts**."
